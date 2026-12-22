@@ -1,0 +1,28 @@
+name: feedback
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".feedback-request"]
+
+jobs:
+  feedback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyjwt cryptography
+      - name: Fetch TestFlight feedback
+        env:
+          ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
+        run: python scripts/fetch_feedback.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testflight-feedback
+          path: feedback/
+          retention-days: 7
