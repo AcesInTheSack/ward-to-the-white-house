@@ -1,0 +1,9 @@
+{
+  "appId": "com.orcritters.wardtothewhitehouse",
+  "appName": "Ward to the White House",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1f4bd8"
+  }
+}
