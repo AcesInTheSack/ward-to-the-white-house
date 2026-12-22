@@ -48,7 +48,9 @@ jobs:
 
       - name: Install Fastlane
         timeout-minutes: 15
-        run: brew install fastlane
+        run: |
+          if command -v fastlane >/dev/null; then echo "fastlane already installed"; else sudo gem install fastlane -N; fi
+          fastlane --version | tail -1
 
       - name: Upload to TestFlight
         timeout-minutes: 25
