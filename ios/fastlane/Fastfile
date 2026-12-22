@@ -1,0 +1,110 @@
+default_platform(:ios)
+
+def distribution_certs
+  Spaceship::ConnectAPI::Certificate.all.select do |cert|
+    type = cert.certificate_type.to_s
+    type.include?("DISTRIBUTION") && !type.include?("DEVELOPMENT") && !type.include?("DEVELOPER_ID")
+  end
+end
+
+def revoke_oldest_distribution_cert
+  certs = distribution_certs
+  UI.user_error!("No distribution certificate to revoke, and Apple will not issue another one.") if certs.empty?
+
+  victim = certs.min_by { |cert| cert.expiration_date.to_s }
+  UI.important("Revoking #{victim.certificate_type} #{victim.id} (expires #{victim.expiration_date}) so this build can sign.")
+  victim.delete!
+end
+
+platform :ios do
+  desc "Sign Ward to the White House and upload an internal TestFlight build"
+  lane :beta do
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_KEY_ID"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+      key_filepath: ENV.fetch("API_KEY_PATH"),
+      duration: 1200,
+      in_house: false
+    )
+
+    Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.create(
+      key_id: api_key[:key_id],
+      issuer_id: api_key[:issuer_id],
+      filepath: api_key[:key_filepath] || ENV.fetch("API_KEY_PATH"),
+      duration: 1200,
+      in_house: false
+    )
+
+    existing = Spaceship::ConnectAPI::App.find("com.orcritters.wardtothewhitehouse")
+    UI.user_error!("Ward to the White House is not in App Store Connect yet. Bundle id com.orcritters.wardtothewhitehouse.") unless existing
+    UI.message("Uploading to #{existing.name}")
+
+    keychain_name = "wardwh"
+    keychain_password = "wardwh-ci"
+    keychain_path = File.expand_path("~/Library/Keychains/#{keychain_name}-db")
+
+    create_keychain(
+      name: keychain_name,
+      password: keychain_password,
+      default_keychain: true,
+      unlock: true,
+      timeout: 3600,
+      lock_when_sleeps: false,
+      add_to_search_list: true
+    )
+
+    created = false
+    3.times do |attempt|
+      begin
+        cert(
+          api_key: api_key,
+          team_id: ENV.fetch("APPLE_TEAM_ID"),
+          development: false,
+          keychain_path: keychain_path,
+          keychain_password: keychain_password
+        )
+        created = true
+        break
+      rescue => error
+        message = error.message.to_s
+        raise error unless message.include?("maximum number") || message.include?("already have a current")
+
+        UI.important("Certificate limit hit on attempt #{attempt + 1}. #{message}")
+        revoke_oldest_distribution_cert
+      end
+    end
+    UI.user_error!("Could not create a distribution certificate") unless created
+
+    sh("security", "set-key-partition-list", "-S", "apple-tool:,apple:,codesign:", "-s", "-k", keychain_password, keychain_path)
+    sh("security", "find-identity", "-v", "-p", "codesigning", keychain_path)
+
+    sigh(
+      api_key: api_key,
+      app_identifier: "com.orcritters.wardtothewhitehouse",
+      team_id: ENV.fetch("APPLE_TEAM_ID")
+    )
+
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: "App/App.xcodeproj",
+      team_id: ENV.fetch("APPLE_TEAM_ID"),
+      bundle_identifier: "com.orcritters.wardtothewhitehouse",
+      profile_name: ENV["SIGH_NAME"],
+      code_sign_identity: "Apple Distribution"
+    )
+
+    build_app(
+      project: "App/App.xcodeproj",
+      scheme: "App",
+      export_method: "app-store-connect",
+      export_team_id: ENV.fetch("APPLE_TEAM_ID")
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: "com.orcritters.wardtothewhitehouse",
+      skip_waiting_for_build_processing: true,
+      distribute_external: false
+    )
+  end
+end

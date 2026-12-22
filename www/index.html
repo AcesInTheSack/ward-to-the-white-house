@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ward to the White House</title>
+<meta name="claude:search" content="A playable political career game. You build a candidate, set positions on the Bill of Rights and major issues, spend weekly hours on campaign actions and ads, assign volunteers, answer swipeable event cards that trade money against honesty, and climb from city council to mayor or the state house. Bold, colorful card-game look in the spirit of Reigns or a campaign simulator.">
+<link href="fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f4bd8,#0c1a52);--card:light-dark(#fff,#17235a);--ink:light-dark(#0d1430,#f1f3ff);--mute:light-dark(#596184,#aeb6dc);--line:light-dark(#e2e6f5,#2b3878);--red:#ef233c;--blue:#1f4bd8;--soft:light-dark(#eef2ff,#1e2b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Archivo Black',Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:14px}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+.app{max-width:540px;margin:0 auto;padding:12px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.big{background:var(--red);color:#fff;width:100%;font-weight:800;font-size:18px;padding:14px;box-shadow:0 4px 0 #a3101f}
+.big:disabled{opacity:.45}
+.panel{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 10px 30px #0003}
+.mute{color:var(--mute);font-size:14px}
+
+.sec{background:var(--soft);color:var(--ink);width:100%;font-weight:800;margin-top:8px}
+.grp{font-size:20px;margin:18px 0 4px}
+.sl{padding:10px 0;border-bottom:1px solid var(--line)}
+.slh{display:grid;grid-template-columns:36px minmax(0,1fr) 2em;gap:8px;align-items:center}
+.slh img{width:36px;height:36px}.slh output{font-weight:800;font-size:20px;text-align:right;color:var(--red)}
+.sl input{width:100%;accent-color:var(--red);height:32px;margin:4px 0 0}
+.sle{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.sl.moved output{color:var(--blue)}
+.cost{position:sticky;bottom:8px;background:var(--card);border:2px solid var(--red);border-radius:16px;padding:10px 12px;margin-top:12px;display:flex;gap:10px;align-items:center}
+.cost img{width:48px;height:48px;flex:none}
+.sug{border:2px solid var(--red)}.st{display:block;font-size:12px;font-weight:800;color:var(--red)}.fx{color:var(--blue)!important;font-weight:600}
+.mopt{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--soft);padding:10px;width:100%;margin:6px 0;border:2px solid transparent}
+.mopt[aria-pressed=true]{border-color:var(--red)}.mopt img,.mopt .ph{width:72px;height:72px;border-radius:14px}.mopt .ph{background:var(--line)}.mopt small{display:block;color:var(--mute)}
+body.splash header,body.splash .hud{display:none!important}
+.spl{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 35%,#3a66ff,#1f4bd8 45%,#0c1a52);color:#fff;display:grid;place-items:center;text-align:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.spl>div{grid-area:1/1;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:420px;width:100%}
+.spl .studio{animation:sout 2.4s ease forwards}
+.spl .studio img{width:min(58vw,240px);height:auto;border-radius:28px;box-shadow:0 16px 40px #0006;animation:pop .7s ease}
+.spl .studio p{margin:0;font-size:15px;opacity:.9}.spl .studio b{font-size:18px}
+.spl .title{opacity:0;animation:sin .6s ease 2.3s forwards;height:100%;justify-content:space-between}
+.spl .title h1{font-size:clamp(40px,13vw,64px);margin-top:12vh;text-shadow:0 4px 0 #0c1a52}
+.spl .title .ai{width:min(40vw,160px);border-radius:34px;box-shadow:0 14px 36px #0007;animation:pop .7s ease 2.5s both}
+.spl .go{background:var(--red);color:#fff;font-weight:800;font-size:22px;padding:16px 48px;box-shadow:0 5px 0 #a3101f;animation:pulse 1.6s ease 3.4s infinite}
+.spl .pw{display:flex;align-items:center;gap:10px;font-size:13px;opacity:.9}.spl .pw img{width:44px;height:44px;border-radius:10px}
+@keyframes sout{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes sin{to{opacity:1}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.spl .studio{display:none}.spl .title{opacity:1}}
+.m{position:relative}.m i u,.row .b u{transition:width .6s}
+.fl{position:absolute;right:0;top:-4px;font-style:normal;font-weight:800;font-size:14px;animation:flo 1.6s ease forwards;pointer-events:none}
+.fl.up{color:#22b573}.fl.dn{color:var(--red)}
+@keyframes flo{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
+.ofc{grid-column:1/-1;display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1.1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:2px}
+.ofc .oi{width:40px;height:40px}.ofc small{display:block;font-size:12px;color:var(--mute);line-height:1.3}.ofc b{display:block;font-size:14px;line-height:1.25}
+.ofc .opp{text-align:center}.ofc .opp img{width:40px;height:40px;border-radius:50%;background:var(--soft);object-fit:cover;object-position:top}
+.snd{grid-column:1/-1;justify-self:end;min-height:28px;font-size:12px;padding:2px 10px;background:var(--soft);border-radius:999px;margin-top:-4px}
+.banner{background:var(--red);color:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.banner img{width:44px;height:44px;flex:none}.banner small{display:block;opacity:.9}.banner b{font-size:17px}
+.av{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--red);color:#fff;font:400 30px 'Archivo Black',sans-serif;flex:none}
+.arr{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.arr i{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px}
+.arr .g{background:light-dark(#dff6ea,#173a2c);color:light-dark(#11734a,#7be0ae)}.arr .b{background:light-dark(#ffe3e7,#3e1a26);color:light-dark(#b0122a,#ff8a9c)}
+.ev{animation:deal .38s ease}.ev.out{transform:translateX(120%) rotate(12deg)!important;opacity:0;transition:transform .22s,opacity .22s}
+@keyframes deal{0%{transform:translateY(40px) rotate(-4deg);opacity:0}100%{transform:none;opacity:1}}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.seg:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg button{background:var(--soft);font-size:14px;font-weight:700;padding:6px}.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.adb,.vp{background:var(--soft);border-radius:16px;padding:12px;margin:12px 0}.adb .seg button{background:var(--card)}.adb .seg button[aria-pressed=true]{background:var(--blue)}
+.vj{display:grid;grid-template-columns:minmax(0,1fr) 44px 2.2em 44px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.vj small{display:block;color:var(--mute);font-size:13px}.vj button{background:var(--card);font-size:22px;font-weight:800;min-height:40px}.vj output{text-align:center;font-weight:800;font-size:18px}
+.rc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);animation:deal .35s ease both}
+.rc .ic,.rc .ph{width:48px;height:48px;margin:0;border-radius:12px}.rc p{margin:2px 0}.rc small{color:var(--blue);font-weight:700}
+.rc.t2 b::after{content:' Hit!';color:#22b573}.rc.t0 b::after{content:' Dud';color:var(--red)}
+.stamp{display:inline-block;border:4px solid var(--red);color:var(--red);font:400 20px 'Archivo Black',sans-serif;padding:4px 12px;border-radius:8px;transform:rotate(-6deg);animation:stamp .4s ease}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-6deg);opacity:0}100%{transform:scale(1) rotate(-6deg);opacity:1}}
+.pop{position:fixed;inset:0;z-index:30;background:#0008;display:grid;place-items:center;padding:20px}
+.pop .paper{max-width:420px;width:100%;animation:spin .6s ease;box-shadow:0 20px 50px #0008;background:light-dark(#fffdf6,#1c2550)}
+@keyframes spin{0%{transform:rotate(-540deg) scale(.1)}100%{transform:none}}
+.ms{position:fixed;left:50%;top:18%;z-index:31;transform:translateX(-50%);background:#ffd84a;color:#0d1430;font:400 22px 'Archivo Black',sans-serif;padding:14px 22px;border-radius:18px;box-shadow:0 10px 30px #0006;text-align:center;animation:stamp .45s ease;width:max-content;max-width:90vw}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:32;overflow:hidden}.cf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.ex{margin-top:4px;font-size:14px}.ex summary{color:var(--blue);font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}.ex p{margin:4px 0;color:var(--ink)}.ex p b{color:var(--mute)}
+.intro{text-align:center}.intro img.big2{width:120px;height:120px;display:block;margin:0 auto}.intro h2{font-size:30px;margin:6px 0}.intro .vs{display:flex;justify-content:center;align-items:center;gap:10px;margin:14px 0}.intro .vs img{width:64px;height:64px;border-radius:50%;background:var(--soft);object-fit:cover;object-position:top}
+.best{background:var(--soft);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:14px}
+@media (prefers-reduced-motion:reduce){.fl,.cf{display:none}}
+.pips i.late{background:light-dark(#f3d6db,#3b2433)}.pips i.late.on{background:#a3101f}
+.enw{font-size:13px;margin:4px 0 0}.enw b{color:var(--red)}
+.ofc .opp{background:none;padding:0;min-height:44px;cursor:pointer}.ofc .opp small{text-decoration:underline}
+.dosw{position:fixed;inset:0;z-index:28;background:#000a;display:grid;place-items:start center;overflow:auto;padding:16px}
+.dosw .panel{max-width:520px;width:100%;margin:auto 0}
+.dh{display:flex;gap:12px;align-items:center}.dh img{width:84px;height:84px;border-radius:50%;background:var(--soft);object-fit:cover;object-position:top}.dh h2{font-size:24px}
+.iss{margin:8px 0}.iss .ln{position:relative;height:10px;background:var(--line);border-radius:5px;margin:6px 0 2px}
+.iss .ln u,.iss .ln s{position:absolute;top:-5px;width:20px;height:20px;border-radius:50%;transform:translateX(-50%);text-decoration:none;border:3px solid var(--card)}
+.iss .ln u{background:var(--them)}.iss .ln s{background:var(--you)}
+.hb{list-style:none;padding:0;margin:6px 0}.hb li{background:var(--soft);border-radius:10px;padding:8px 10px;margin:4px 0;font-size:15px}.hb li.hid{color:var(--mute);font-style:italic}
+.key{display:flex;gap:14px;font-size:13px;color:var(--mute)}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.hud{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+.hg{grid-column:1/-1;font-size:12px;font-weight:800;color:var(--mute);margin-top:2px}
+.m{display:block!important}.m img{width:22px!important;height:22px!important;float:right}.m b{font-size:17px!important}.m span{font-size:11.5px!important}
+.hl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}.hl b{color:var(--ink)}
+.stt{display:grid;gap:3px;margin-top:8px}.stt>span{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:var(--ink)}.stt em{font-style:normal}.dots{display:flex;gap:3px;flex:none}.dots i{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--mute);box-sizing:border-box}.dots i.on{background:var(--red);border-color:var(--red)}
+.opt .minus{display:block;color:var(--red);font-size:12.5px;margin-top:2px}
+.cus{background:var(--soft);border-radius:16px;padding:10px 12px;margin-top:8px}
+.dbt .qn{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.dbt h2{font-size:21px;margin:8px 0}.mod{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start}.mod img{width:56px;height:56px;border-radius:50%;background:var(--soft);object-fit:cover;object-position:top;margin-top:8px}.clock{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0}.clock u{display:block;height:100%;background:var(--red);text-decoration:none}
+.tone{display:block;width:100%;text-align:left;background:var(--soft);padding:9px 12px;margin:6px 0;font-weight:600}.tone b{display:block;font-size:12px;color:var(--red);font-weight:800}
+.reply{background:var(--soft);border-left:5px solid var(--blue);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14.5px}
+.dsc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.dsc div{background:var(--soft);border-radius:12px;padding:8px}.dsc b{display:block;font-size:18px}
+.dealo{position:fixed;inset:0;z-index:29;display:grid;place-items:center;background:#0c1a52cc;color:#fff;text-align:center}
+.deck{position:relative;width:120px;height:170px;margin:0 auto 18px}
+.cb{position:absolute;inset:0;border-radius:14px;background:repeating-linear-gradient(45deg,#1f4bd8 0 10px,#2a57e6 10px 20px);border:4px solid #fff;box-shadow:0 6px 16px #0006;display:grid;place-items:center}
+.cb::after{content:'\2605';color:#ef233c;font-size:46px;line-height:1;text-shadow:0 2px 0 #fff}
+.cb.s1{transform:translate(4px,4px)}.cb.s2{transform:translate(8px,8px)}
+.cb.fly{animation:dealfly .6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes dealfly{0%{transform:translate(0,0) rotate(0)}65%{transform:translate(var(--x),var(--y)) rotate(var(--r))}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.92);opacity:0}}
+.dealo b{font:400 22px 'Archivo Black',sans-serif}
+.m span em{font-style:normal}.m .ls{display:none}@media(max-width:560px){.m .lf{display:none}.m .ls{display:inline}}
+.gl b,.gl small b{display:inline!important}.lp small{display:block;font-size:12px;color:var(--mute)}.lp small b{color:var(--ink);font-size:13px}
+@media(max-width:560px){.m img{display:none!important}.m{padding-right:0}.m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}}
+.gl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:6px 10px}
+.cd{text-align:center;line-height:1}.cd b{font:400 24px 'Archivo Black',sans-serif;color:var(--red)}.cd small{display:block;font-size:10.5px;max-width:64px}
+.lpb{height:8px;border-radius:4px;background:var(--them,#1f4bd8);overflow:hidden;margin:3px 0}.lpb u{display:block;height:100%;background:var(--you,#ef233c);text-decoration:none}
+@media(max-width:560px){.ofc{grid-template-columns:40px minmax(0,1fr) auto!important}.gl{grid-column:1/-1;grid-row:2}}
+.m{position:relative;padding-right:24px}.m img{position:absolute!important;right:0;top:0;float:none!important}
+.np{background:#f6f1e4;color:#1b1b1b;border-radius:4px;padding:14px 16px 16px;box-shadow:0 20px 50px #0008;max-width:440px;width:100%;margin:10px auto;font-family:'Libre Caslon Text',Georgia,serif}
+.pop .np{animation:spin .6s ease}
+.mast{font-family:'UnifrakturMaguntia','Old English Text MT',serif;font-size:clamp(26px,8vw,36px);text-align:center;line-height:1.1;color:#111}
+.dl{display:flex;justify-content:space-between;gap:6px;font:600 10.5px Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;border-top:2px solid #111;border-bottom:1px solid #111;padding:3px 0;margin:6px 0 10px;color:#333}
+.hed{font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:clamp(22px,6.4vw,30px);line-height:1.08;margin:0 0 6px;color:#111}
+.dek{font-style:italic;font-size:15px;margin:0 0 8px;color:#333;border-bottom:1px solid #bbb;padding-bottom:8px}
+.cols{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:start}.cols figure{margin:0;background:#e8e1cf;border:1px solid #c9bfa5;padding:4px}.cols figure img{width:100%;height:auto;display:block;filter:sepia(.25) saturate(.8) contrast(1.05);background:#ddd3bb}.cols figcaption{font:9.5px Inter,sans-serif;color:#555;margin-top:2px}
+.lede{margin:0;font-size:14.5px;line-height:1.45;color:#222}.lede b{font-family:Inter,sans-serif;font-size:12px}
+.np .big{font-family:Inter,sans-serif}
+.adbw{position:fixed;inset:0;z-index:27;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.adbw .adb{background:var(--card);max-width:520px;width:100%;margin:0;box-shadow:0 -10px 40px #0007;animation:deal .3s ease}
+.adbw .adb>b{font:400 20px 'Archivo Black',sans-serif;display:block;margin-bottom:4px}
+.adbw .seg button{background:var(--soft)}
+.adl{font-size:12px;font-weight:800;color:var(--mute);margin-top:8px}.adl+.seg{margin-top:4px}
+.ads{background:var(--soft);border-radius:12px;padding:8px 10px;font-size:14px;margin:8px 0}
+.flash{background:#fff;color:#0d1430;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:14px;font-weight:600;border-left:6px solid var(--red)}
+
+
+#ffw{position:fixed;top:8px;right:8px;z-index:60;background:#ffd84a;color:#14204a;font-weight:800;font-size:14px;border-radius:999px;padding:6px 12px;min-height:36px;box-shadow:0 3px 0 #b8941a}
+.ffw{position:fixed;inset:0;z-index:70;background:rgba(5,10,40,.6);display:grid;place-items:start center;overflow:auto;padding:56px 12px 24px}
+.ffp{background:var(--card);border-radius:18px;padding:14px;width:min(520px,100%)}
+.ffp h3{margin:10px 0 6px;font-size:14px;color:var(--mute)}.ffp h2{margin:0 0 4px;font-size:20px}
+.ffp .g{display:flex;flex-wrap:wrap;gap:6px}.ffp .g button{background:var(--soft);font-size:13.5px;font-weight:700;padding:7px 10px;min-height:36px}
+.avf{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--them);color:#fff;font-weight:800;font-size:15px;vertical-align:middle}.art .avf{width:96px;height:96px;font-size:34px}
+
+.regs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.reg{background:var(--card);border-radius:12px;padding:6px;text-align:center;font-size:12px}.reg .ic{width:44px;height:44px;margin:0 auto}.reg b{display:block;font-size:13px}.reg small{display:block;color:var(--mute);line-height:1.25}.reg .bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:4px 0}.reg .bar u{display:block;height:100%;background:var(--you);text-decoration:none}
+@media(max-width:420px){.reg small:nth-of-type(1){display:none}}
+.pol{background:var(--soft);border-radius:14px;padding:8px;margin:8px 0}.pol.on{outline:3px solid var(--you)}.polh{display:flex;align-items:center;gap:8px;margin-bottom:6px}.polh .ic{width:40px;height:40px}.polh .chip{margin-left:auto}.polo{display:grid;grid-template-columns:1fr 1fr;gap:6px}.polo .opt{text-align:left;padding:8px;font-size:13px}.polo .opt small{display:block;color:var(--mute);font-weight:500;margin:2px 0}
+.bdg{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 0}.bdg div{width:110px;text-align:center}.bdg img{width:72px;height:72px;animation:beat 1.6s ease-in-out 2}.bdg b{display:block;font-size:13px}.bdg small{display:block;color:var(--mute);font-size:11.5px;line-height:1.25}
+body>header{padding-right:86px}
+#amb{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#amb i{position:absolute;bottom:-20px;color:#fff;opacity:0;font-style:normal;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:var(--o)}90%{opacity:var(--o)}100%{transform:translateY(-110vh) rotate(180deg);opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes shine{0%,70%{left:-40%}100%{left:130%}}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ofc .oi{animation:bob 3.2s ease-in-out infinite}
+.ofc .opp img{animation:sway 4.5s ease-in-out infinite;transform-origin:50% 90%}
+.art img{animation:bob 3.6s ease-in-out infinite}
+.mgr img{animation:bob 4s ease-in-out infinite}
+.cd.hot b{display:inline-block;animation:beat 1.1s ease-in-out infinite}
+.big{position:relative;overflow:hidden}
+.big::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 4s ease-in-out infinite;pointer-events:none}
+#tick{overflow:hidden;white-space:nowrap;background:#0b1440;color:#fff;border-radius:10px;margin-top:10px;font-size:13px;font-weight:600;height:28px;line-height:28px;display:flex}
+#tick b{flex:none;background:var(--red);padding:0 10px;font-weight:800;letter-spacing:.04em;z-index:1}
+#tick div{overflow:hidden;flex:1}
+#tick span{display:inline-block;padding-left:12px;animation:tick var(--dur,60s) linear infinite}
+#tick em{font-style:normal;opacity:.55;margin:0 14px}
+body.splash #tick,#tick[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#amb{display:none}#tick span{white-space:normal}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}#ffw{top:calc(8px + env(safe-area-inset-top))}.adbw,.ffw{padding-bottom:env(safe-area-inset-bottom)}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:12px;color:#fff;padding:6px 0 12px}
+header svg{flex:none;width:52px;height:52px}
+header h1{font-size:clamp(24px,7vw,34px)}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+.hud[hidden]{display:none}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--card);border-radius:18px;padding:12px;position:relative;z-index:5;box-shadow:0 8px 24px #0003}
+.m b{display:block;font-size:19px;font-weight:800;line-height:1.1}
+.m span{font-size:12px;color:var(--mute)}
+.m i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}
+.m i u{display:block;height:100%;background:var(--blue);text-decoration:none}
+.integ{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.integ .tr{display:flex;justify-content:space-between}
+.integ .bar{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--red),#ffd84a 50%,#22b573);position:relative;margin-top:3px}
+.integ .bar u{position:absolute;top:-4px;width:6px;height:18px;border-radius:3px;background:var(--ink);transform:translateX(-50%)}
+.m{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:6px;align-items:center}.m img{grid-row:span 3;width:30px;height:30px}.m.noi{display:block}
+.ic{display:block;width:44px;height:44px;margin-bottom:4px}.art img{height:112px;width:auto}.mgr img{width:44px;height:44px;flex:none;border-radius:50%;background:#fff;object-fit:cover;object-position:top}
+.up{color:#22b573}.dn{color:var(--red)}
+</style>
+<div class="app">
+<header>
+<img src="icons/app-icon.webp" alt="" style="width:52px;height:52px;border-radius:12px;flex:none">
+<div><h1>Ward to the White House</h1><p>Playable demo</p></div>
+</header>
+<div class="hud" id="hud" hidden></div>
+<button id="ffw" data-ff="open" aria-label="Test shortcuts">⏩ Test</button><div id="ffo"></div>
+<div id="tick" hidden><b>NEWS</b><div><span></span></div></div>
+<main id="main" style="margin-top:14px"></main>
+</div>
+
+<style>
+.setup h2{font-size:26px;margin-bottom:6px}
+.field{margin:16px 0 6px;font-weight:800}
+.setup input{width:100%;font:16px Inter,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{background:var(--soft);text-align:left;padding:10px 12px;border:2px solid transparent}
+.opt[aria-pressed=true]{border-color:var(--red);background:light-dark(#ffe9ec,#3a1d3e)}
+.opt b{display:block}.opt small{color:var(--mute)}
+.mgr{display:flex;gap:10px;align-items:flex-start;background:#fff3;color:#fff;border-radius:16px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.mgr svg{flex:none;width:38px;height:38px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.act{background:var(--soft);text-align:left;padding:10px 12px;position:relative}
+.act b{display:block;font-size:15px}.act small{color:var(--mute);font-size:13px}
+.act em{position:absolute;top:8px;right:10px;font-style:normal;font-weight:800;color:var(--red);font-size:13px}
+.act:disabled{opacity:.4}
+.pips{display:flex;gap:4px;margin:6px 0}
+.pips i{flex:1;height:10px;border-radius:5px;background:var(--line)}
+.pips i.on{background:var(--red)}
+.chosen{display:flex;flex-wrap:wrap;gap:6px;min-height:36px}
+.chip{background:var(--blue);color:#fff;border-radius:999px;padding:4px 12px;min-height:32px;font-size:14px}
+.ev{touch-action:pan-y;user-select:none;transition:transform .25s}
+.ev .tag{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
+.ev h2{font-size:24px;margin:10px 0 8px}
+.ev p{margin:0 0 14px}
+.ev .art{height:120px;border-radius:16px;margin:-4px 0 14px;display:grid;place-items:center;background:var(--soft)}
+.ev .art svg{height:100px}
+.choices{display:grid;gap:8px}
+.choice{background:var(--soft);text-align:left;padding:10px 14px;font-weight:600}
+.choice small{display:block;font-weight:400;color:var(--mute)}
+.hint{display:flex;justify-content:space-between;color:#fff;font-size:13px;margin-top:10px;opacity:.85}
+.rep h2{font-size:28px;margin:6px 0 10px}
+.paper{background:light-dark(#fffdf6,#1c2550);border:2px solid var(--ink);border-radius:6px;padding:12px;margin:10px 0}
+.paper small{font-weight:800;letter-spacing:0}
+.paper h3{font-size:21px;margin-top:4px}
+.deltas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.deltas div{background:var(--soft);border-radius:12px;padding:8px}
+.deltas b{display:block;font-size:18px}
+.poll{margin:14px 0}
+.row{display:grid;grid-template-columns:7em minmax(0,1fr) 3.2em;gap:8px;align-items:center;margin:6px 0;font-weight:600}
+.row .b{height:22px;border-radius:6px;background:var(--line);overflow:hidden}
+.row .b u{display:block;height:100%;text-decoration:none;transition:width .4s}
+.you u{background:var(--you,#ef233c)}.them u{background:var(--them,#1f4bd8)}
+.night{text-align:center}
+.night h2{font-size:30px;margin:4px 0 12px}
+.prec{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:14px 0}
+.prec i{height:24px;border-radius:4px;background:var(--line)}
+.prec i.y{background:var(--you,#ef233c)}.prec i.t{background:var(--them,#1f4bd8)}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cl=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const kmoney=n=>n>=10000?'$'+(n/1000).toFixed(1)+'k':money(n);
+const HOURS=10;let WEEKS=16;const WKS={congress:20};
+const BELIEFS_IC=['amend-1','amend-2','amend-4','amend-5','amend-6','amend-7','amend-8','amend-9','amend-10','amend-14','issue-safetynet','issue-abortion','issue-taxes','issue-healthcare','issue-immigration','issue-policing','issue-climate'];
+const BGIC={biz:'bg-business',teach:'bg-teacher',vet:'bg-veteran',law:'bg-lawyer',state:'bg-state',doc:'bg-doctor',plumb:'bg-plumber',custom:'bg-custom'};
+const HAVE=new Set(['char-magoo','char-bev','char-hollis','act-cable','act-constituent','act-editorial','act-endorse','act-fieldoffice','act-fundtrip','act-govern','act-hearing','act-hire','act-rally','act-swing','badge-clean','badge-comeback','badge-dirty','badge-firstwin','badge-ironman','badge-landslide','badge-undefeated','card-billsigning','card-convention','card-economy','card-endorsement','card-flood','card-hotmic','card-jet','card-leakfolder','card-memoir','card-motorcade','card-movingboxes','card-oath','card-pac','card-plane','card-protest','card-recount','card-secretservice','card-strike','card-subpoena','card-supertuesday','card-veto','card-wave','card-wildfire','char-anchor','char-chiefofstaff','char-editor','char-fielddirector','char-lobbyist','char-nominee','char-opp-congress','char-opp-governor','char-opp-president','char-opp-senate','char-partychair','char-policydirector','char-pollster','char-president','char-presssec','char-rival-state1','char-rival-state2','char-speechwriter','char-unionleader','end-concession','end-retire','end-whitehouse','map-oregon','map-usa','meter-delegates','policy-agriculture','policy-childcare','policy-defense','policy-energy','policy-foreign','policy-seniors','policy-tech','policy-trade','policy-transit','policy-veterans','policy-water','policy-wildfire','race-cabinet','race-governor','race-president','race-senate','race-vp','region-central','region-coast','region-eastern','region-portland','region-southern','region-valley','state-iowa','state-nevada','state-newhampshire','state-southcarolina','card-call','card-podium-crowd','card-sick','char-rival-gloria','char-rival-renee','char-rival-tanner','char-rival-walt','policy-environment','policy-housing','policy-jobs','policy-roads','policy-safety','policy-schools','race-congress','meter-approval','meter-party','meter-other-party','meter-funds','meter-volunteers','act-doors','act-volunteers','act-radio','act-insiders','act-mailers','act-offense','card-house','card-cone','card-boom','card-mug','card-money','card-newspaper','char-candidate','char-pruitt','char-reporter','char-rosa','meter-approval','night-lose','app-icon','act-calltime','meter-namerec','meter-integrity','card-flag','card-mic','card-phone','night-ballot','night-win','flipflop','bg-business','bg-teacher','bg-veteran','bg-lawyer','char-vince','char-priya','char-hal','char-ostrander','char-delancey','race-mayor','race-statehouse','char-candidate-woman','char-candidate-nb','act-tv','act-townhall','bg-state','bg-doctor','bg-plumber','bg-custom','meter-family','meter-credibility','char-moderator','debate-stage',...BELIEFS_IC]);
+try{for(const n of (window.EXTRA_ICONS||[]))HAVE.add(n)}catch(e){}
+const RC=()=>RACES[S.office||'council'];
+const T=x=>String(x).replace(/Pruitt\u2019s nephew got a city paving contract/g,RC().os+'\u2019s nephew got a city paving contract').replace(/Dale Pruitt/g,RC().opp).replace(/Pruitt/g,RC().os).replace(/Ward 2/g,RC().short);
+const img=(n,c='')=>HAVE.has(n)?`<img src="icons/${n}.webp" alt="" class="${c}">`:/^char-opp/.test(n||'')?`<span class="avf ${c}">${(Object.values(RACES).find(r=>r.oic===n)||{opp:'?'}).opp.split(' ').map(w=>w[0]).join('')}</span>`:'';
+const MICON={fam:'meter-family',cred:'meter-credibility',app:'meter-approval',D:'meter-other-party',R:'meter-party',I:'card-flag',funds:'meter-funds',rec:'meter-namerec',vol:'meter-volunteers',en:'act-insiders',press:'card-mic'};
+const AICON={swing:'act-swing',office:'act-fieldoffice',rally:'act-rally',edboard:'act-editorial',endorse:'act-endorse',trip:'act-fundtrip',cable:'act-cable',poll:'card-newspaper',fund:'card-mug',oppo:'card-boom',rest:'act-insiders',doors:'act-doors',call:'act-calltime',vols:'act-volunteers',town:'act-townhall',insider:'act-insiders',ads:'act-mailers',attack:'act-offense',vol:'meter-volunteers'};
+const CICON={house:'card-house',cone:'card-cone',boom:'card-boom',mug:'card-mug',money:'card-money',mic:'card-mic',flag:'card-flag',phone:'card-phone'};
+const WHO={story:'char-reporter',excl:'char-reporter',tix:'char-reporter',atk1:'char-pruitt',rumor:'char-pruitt',attack:'char-pruitt',backfire:'char-pruitt',scandal:'char-reporter'};
+
+const STATS=[['lead','Leadership'],['mgmt','Management'],['fin','Financial'],['spk','Speaking'],['grass','Grassroots']];
+const BG=[
+{id:'biz',n:'Small business owner',d:'$3,000 to start, the other side trusts you',minus:'Labor-friendly voters are wary',st:{lead:2,mgmt:2,fin:3,spk:1,grass:2},blk:10,fx:{funds:3000,other:6,D:-3,cred:2}},
+{id:'teach',n:'Public school teacher',d:'6 volunteers, your party loves you',minus:'Only $900 to start',st:{lead:2,mgmt:2,fin:1,spk:3,grass:2},blk:9,fx:{funds:900,vol:6,party:6,cred:2}},
+{id:'vet',n:'Army veteran',d:'Voters trust you from day one',minus:'Low name recognition',st:{lead:4,mgmt:2,fin:1,spk:1,grass:2},blk:10,fx:{funds:1400,app:5,integ:8,rec:-5,cred:4}},
+{id:'law',n:'Lawyer',d:'$2,500 and some name recognition',minus:'Voters distrust lawyers',st:{lead:2,mgmt:2,fin:2,spk:3,grass:1},blk:10,fx:{funds:2500,rec:8,integ:-5,cred:4}},
+{id:'state',n:'Lifelong state worker',d:'Knows how government works. Insider coffees pay double.',minus:'$1,200 to start, low name rec, \u201ccareer bureaucrat\u201d attacks',st:{lead:2,mgmt:4,fin:1,spk:1,grass:2},blk:9,fx:{funds:1200,rec:-4,cred:6}},
+{id:'doc',n:'Doctor',d:'High trust, $3,500 donor network, strong on health care',minus:'Still seeing patients (fewer free days), seen as out of touch',st:{lead:2,mgmt:2,fin:3,spk:2,grass:1},blk:8,fx:{funds:3500,integ:8,I:-4,cred:10}},
+{id:'plumb',n:'Plumber',d:'Everyday appeal, door-knocking is your thing. A nod to 2008\u2019s \u201cJoe the Plumber.\u201d',minus:'Only $600, the press treats you as a novelty',st:{lead:2,mgmt:1,fin:1,spk:2,grass:4},blk:10,fx:{funds:600,I:6,press:-8,cred:-6}},
+{id:'custom',n:'Build your own',d:'Spend 10 points across five stats',minus:'$1,500 to start, no special perks',st:null,blk:10,fx:{funds:1500}}];
+const stOf=()=>S.bg==='custom'?S.cst:BG.find(x=>x.id===S.bg).st;
+const sk=k=>(stOf()||{})[k]||0;
+const PARTY=[{id:'D',n:'Democrat'},{id:'R',n:'Republican'},{id:'I',n:'Independent'}];
+
+const ACT=[
+{id:'doors',lv:'loc',n:'Knock doors',h:2,e:18,r:[[1,3,'rec'],[.3,2,'app']]},
+{id:'call',n:'Call time',h:1,e:10,r:[[200,700,'funds']]},
+{id:'fund',n:'Host a fundraiser',h:2,e:15,cost:400,r:[[700,2500,'funds']]},
+{id:'vols',n:'Recruit volunteers',h:1,e:8,r:[[0,5,'vol']]},
+{id:'town',lv:'loc',n:'Hold a town hall',h:2,e:14,r:[[.3,2,'app'],[.5,2,'rec']]},
+{id:'insider',lv:'loc',n:'Coffee with insiders',h:1,e:4,r:[[1,3,'party']]},
+{id:'swing',lv:'fed',reg:1,n:'Regional swing',h:2,e:16},
+{id:'office',lv:'fed',reg:1,n:'Open a field office',h:1,e:4,cost:4000},
+{id:'rally',lv:'fed',n:'Hold a rally',h:2,e:16,r:[[1,3,'party'],[1,3,'rec']]},
+{id:'edboard',lv:'fed',n:'Editorial board meeting',h:1,e:8,r:[[1,4,'press'],[.5,2.5,'cred']]},
+{id:'endorse',lv:'fed',n:'Chase endorsements',h:1,e:6,r:[[.5,2.5,'party'],[.3,1.5,'I']]},
+{id:'trip',lv:'fed',n:'Out-of-state fundraiser',h:3,e:20,r:[[1500,5000,'funds']]},
+{id:'cable',lv:'fed',n:'National TV interview',h:1,e:6,r:[[2,5,'rec'],[1,3,'party']]},
+{id:'ads',n:'Buy ads',h:1,e:2},
+{id:'attack',n:'Go on offense',h:1,e:6},
+{id:'oppo',n:'Opposition research',h:1,e:6,cost:1500},
+{id:'rest',n:'Take time off',h:2,e:0},
+{id:'prep',n:'Debate prep',h:1,e:8},
+{id:'poll',n:'Commission a poll',h:1,e:2,cost:600}];
+const LATE=4,DAYW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],MIX={council:{D:.38,R:.30,I:.32},mayor:{D:.40,R:.28,I:.32},house:{D:.36,R:.36,I:.28},congress:{D:.35,R:.36,I:.29}};
+const POOL={council:14000,mayor:55000,house:42000,congress:170000},BURN={council:250,mayor:700,house:550,congress:1800},ADK={council:1,mayor:1.8,house:1.6,congress:3.2},FUNDK={congress:4};
+const BN={D:'Democrats',R:'Republicans',I:'Independents'};
+const OPPS={
+ congress:{lean:'X',pr:'him',party:'',bio:'Two-term county sheriff and Army reservist. Folksy, disciplined, never misses a parade.',issues:[],str:['Law enforcement groups back him','Runs a tight, quiet campaign'],hot:[['jail','The county jail failed two state inspections on his watch',1],['ot','Paid his deputies $2 million in overtime in an election year',0],['pac','His top donor is a private prison company',0]]},
+ council:{lean:'R',pr:'him',party:'Nonpartisan race. Leans Republican.',bio:'Retired hardware store owner, 12 years on the planning commission.',issues:[['tax',2],['police',8],['safety',3]],str:['Everyone in town knows him','Small-business owners love him'],hot:[['meet','Missed 9 of 12 planning commission meetings',1],['suit','A messy business lawsuit in 2011',0],['neph','His nephew got a no-bid paving contract',0]]},
+ mayor:{lean:'D',pr:'her',party:'Nonpartisan race. Leans Democrat.',bio:'Two-term city councilor and former nonprofit director.',issues:[['climate',8],['tax',7],['immig',7]],str:['Deep ties to neighborhood associations','Raised more money than anyone in city history'],hot:[['pay','Voted to raise her own council pay',1],['firm','Her consulting firm billed the city',0],['skip','Skipped the budget vote during the shortfall',0]]},
+ house:{lean:'X',pr:'him',party:'',bio:'Former high school football coach and county commissioner.',issues:[],str:['Everybody\u2019s favorite former coach','Party leadership is behind him'],hot:[['votes','Missed 40 votes on the county commission',1],['pay','Took donations from a payday lender',0],['move','Moved into the district eight months ago',0]]}};
+const DONORS={
+ magoo:{n:'Tommy \u201cTwo Shoes\u201d Magoo',d:'owns half the car lots on Lancaster Drive',amt:{council:3000,mayor:25000,house:20000,congress:40000},ask:'tax',dir:-1,pr:'He',ic:'char-magoo'},
+ bev:{n:'Bev Lindqvist',d:'is a tech investor in West Salem',amt:{council:0,mayor:15000,house:12000,congress:30000},ask:'climate',dir:1,pr:'She',ic:'char-bev'},
+ hollis:{n:'Hollis Grant',d:'runs a timber company in the foothills',amt:{council:0,mayor:8000,house:15000,congress:35000},ask:'climate',dir:-1,pr:'He',ic:'char-hollis'}};
+const LINES={"doors": [["Rain, slammed doors and one very loud dog.", "Half the street was at a soccer tournament.", "You got lost in a cul-de-sac maze for an hour.", "Three porches in a row had ‘No Soliciting’ signs and meant it.", "A man lectured you about leaf blowers for 25 minutes.", "Your walk list was from 2019. Most of those people moved.", "A sprinkler got you, and then your clipboard.", "Everyone was home, and nobody opened the door.", "A man wanted to talk about his gutters for twenty minutes.", "Your clipboard blew into a creek.", "A Ring doorbell recorded you tripping on a hose."], ["A solid afternoon of porch conversations.", "You met a lot of dogs and a few good voters.", "A steady block-by-block grind. Nothing flashy, nothing wasted.", "A couple of undecideds said they’d look you up.", "You heard the same pothole complaint nine times. Noted.", "Lemonade from a kid’s stand and a handful of supporters.", "Good weather, good shoes, decent results.", "One neighbor asked for a yard sign on the spot.", "Steady walking, a few good chats.", "An older couple offered you lemonade and their votes.", "Kids on bikes followed you down the block, which helped."], ["A retired couple invited you in for coffee, then called their whole block.", "Someone filmed your porch chat and it took off in the neighborhood group.", "A block captain walked the street with you and vouched for you at every door.", "You talked a lifelong skeptic into a yard sign.", "A family invited you to their barbecue and introduced you to everyone.", "A nurse coming off shift said you were the first candidate who ever listened. She told her whole unit.", "A whole block knew your name before you knocked.", "A retired teacher signed up to volunteer on the spot.", "Someone put your sign in the yard while you watched."]], "call": [["Voicemail after voicemail.", "Your biggest donor said “maybe next month.”", "Three people hung up the second you said “campaign.”", "Your call list had the wrong area code on half the numbers.", "A donor spent 40 minutes on his grandkids and gave $25.", "Everyone you called was “at the coast this week.”", "Your phone died in the middle of your best ask.", "Every number on the list went to voicemail.", "A donor spent the call complaining about parking."], ["Steady calls. The checks are in the mail.", "A few regulars came through again.", "Nothing big, but nobody said no.", "Two new donors from a friend-of-a-friend list.", "Your old college roommate finally sent a check.", "You worked the list from top to bottom. Solid.", "A couple of solid checks came through.", "An old classmate chipped in and wished you luck.", "Slow start, decent finish."], ["A local tech founder maxed out on the first call.", "A donor offered to host a fundraiser at her house.", "A retired judge gave and promised to call ten friends.", "One call turned into a bundler with a long contact list.", "A donor said “double it” before you finished your pitch.", "A donor doubled what they gave last time.", "Two people asked how they could host a fundraiser.", "You hit your number before lunch."]], "fund": [["Half the RSVPs didn’t show.", "The caterer cost more than the checks.", "The host’s dog ate the appetizers.", "A rival event across town pulled your crowd.", "The card reader broke and people left without giving.", "The speaker system screeched through your whole speech.", "The caterer ran late and the crowd ran early.", "The microphone squealed for the whole toast."], ["A good crowd and a full donation jar.", "Your host’s friends came through.", "Wine, cheese and a respectable haul.", "Nobody wrote a huge check, but almost everyone wrote one.", "A pleasant night and a few new regulars.", "A friendly room in someone's backyard.", "Decent turnout, decent checks.", "A local band played for free."], ["Someone wrote a check at the door that made the room gasp.", "The fundraiser sold out and ran long.", "A surprise guest showed up and everyone opened their checkbooks.", "The silent auction went wild over a signed hometown jersey.", "Three people asked to host the next one.", "The host's friends wrote big checks.", "People stayed late and asked for yard signs.", "A last-minute guest turned out to be a big donor."]], "vols": [["Nobody signed up. Everyone is busy.", "Two people signed up, then texted that they can’t make it.", "Your sign-up sheet blew away in the wind.", "The farmers market moved your table behind the porta-potties.", "Everyone wanted a yard sign. Nobody wanted to do anything else.", "A volunteer signed up, then asked if it pays.", "Half the volunteers showed up to the wrong address.", "The pizza arrived. The volunteers didn't."], ["A handful of new names on the clipboard.", "Your coffee-shop table pulled in a few helpers.", "A couple of retirees signed up for weekday shifts.", "A high school civics teacher sent over a few students.", "A neighbor brought two friends to your next meeting.", "A steady crew worked through the list.", "Two retirees ran the phone bank like pros.", "The college kids brought energy and more college kids."], ["One new volunteer runs the PTA and brought her whole phone tree.", "A college class adopted your campaign for extra credit.", "A church group signed up as a team.", "A local union hall sent a carload of people.", "A viral post brought in a wave of new sign-ups.", "The office was packed and loud.", "A volunteer organized the whole shift on a whiteboard.", "Volunteers asked for more shifts."]], "town": [["Twelve people came. Three were your family.", "The mic cut out halfway through.", "A heckler took over the Q&A.", "The library double-booked the room with a knitting circle.", "The projector died, and so did your slides.", "Most of the crowd only came for the free cookies.", "Someone brought a binder of complaints.", "The sound system was a single karaoke speaker."], ["A decent crowd and good questions.", "The library meeting room was full.", "People pushed back hard, and you held your own.", "A local reporter stayed for the whole thing.", "You stayed an hour after to talk to everyone who waited.", "Good questions, polite crowd.", "A teacher asked something you could actually answer well.", "The local paper quoted you correctly."], ["Standing room only, and the local TV station showed up.", "A tough question, a great answer, and real applause.", "Someone said “I came to argue and I’m leaving a supporter.”", "A clip of your best answer got shared around town all week.", "People lined up afterward to volunteer.", "The crowd applauded twice.", "A skeptic shook your hand on the way out.", "A clip of your answer made the rounds online."]], "insider": [["The chair was distracted and left early.", "They mostly wanted to talk about someone else’s race.", "They kept calling you by the wrong name.", "The coffee was cold and so was the room.", "They spent the hour complaining about the last convention.", "The party chair forgot your name mid-sentence.", "You were seated next to the kitchen door."], ["Good coffee and a few promises.", "They like what they’re hearing.", "They want to see your poll numbers before they commit.", "A useful hour of who’s who and who hates whom.", "They gave you three names to call.", "A precinct captain promised to talk you up.", "You traded favors over bad coffee.", "You got a few useful names and numbers."], ["The chair promised to call around for you.", "You left with three endorsements lined up.", "They invited you to speak at the next party dinner.", "A party elder said “this one’s going places.”", "They offered you the party’s volunteer list.", "A party heavyweight said nice things about you on the record.", "The club endorsed you over dessert.", "Someone offered to open doors you didn't know existed."]], "rest": [["You tried to rest but answered emails all day.", "Your phone would not stop buzzing.", "Your “day off” turned into a surprise debate prep.", "The neighbor’s leaf blower started at 7 a.m.", "You tried to nap, but the dogs decided it was walk time.", "A donor called during your kid's recital. You took it.", "You spent the morning rewriting a speech nobody asked for.", "Your spouse found you checking polls in the bathroom.", "The furnace guy came, and he had opinions about city council.", "You meant to relax, then saw yourself on the local news."], ["A quiet day at home.", "You slept in and took a long walk.", "A long lunch with an old friend who doesn’t care about politics.", "You watched a ballgame and didn’t check your phone once.", "You took the dogs on a long walk along the river.", "Pancakes with the family and a lazy afternoon.", "You fixed the porch step you've been ignoring since spring.", "A movie night on the couch with the whole family.", "You mowed the lawn and didn't think about polls for an hour.", "An easy afternoon at the farmers market."], ["A real day off. You feel like a person again.", "Family dinner, no phone, eight hours of sleep.", "A day at the coast and a nap in the car.", "You finally read a book that had nothing to do with zoning.", "You took the kids to the park and pushed the swings for an hour.", "The dogs got a trip to the dog park, and so did you.", "A backyard barbecue with the neighbors. Nobody mentioned the race.", "Board games with the family until way past bedtime.", "A drive through the hills with the windows down.", "You cooked a real dinner and everyone sat at the table."]], "swing": [["The bus broke down outside Woodburn for three hours.", "A diner stop turned into a lecture on water rights.", "Half your stops were empty rooms and stale cookies.", "Your schedule had you in two towns at once.", "The local paper sent an intern who misspelled your name.", "A fair parade, in the rain, behind the horses."], ["Six towns, six diners, a lot of handshakes.", "The county fair crowd was friendly and well fed.", "A good turnout at the grange hall.", "You learned more about irrigation than you ever wanted.", "A mayor you'd never met introduced you like an old friend.", "Local radio gave you ten minutes live."], ["Every stop was packed, and the local news followed you all day.", "A rancher who never votes Democrat said he'd think about it.", "The high school gym overflowed into the parking lot.", "Small-town papers ran your photo on the front page.", "A farmer drove you between stops on his tractor. The photo is everywhere.", "People drove an hour to see you."]], "rally": [["The sound system cut out mid-speech.", "A counter-protest outnumbered your crowd.", "Your opener ran 25 minutes long.", "The confetti cannon fired early, at you."], ["A solid crowd and a good speech.", "The base went home happy.", "Local news ran ten seconds of it.", "You nailed the big applause line."], ["A packed crowd chanting your name.", "Your speech went viral in the district.", "People waited an hour to shake your hand.", "A clip from the rally ran on statewide news."]], "edboard": [["The editor asked about a 2019 parking ticket for ten minutes.", "You blanked on the state budget number.", "The board seemed bored by the end."], ["Thoughtful questions and fair notes.", "You held your own on the tough ones.", "The editor nodded a lot, which is something."], ["The editor said it was the best interview of the cycle.", "You knew every number they threw at you.", "The board stayed an extra half hour."]], "endorse": [["Three groups said they're staying neutral.", "The union president forgot your meeting.", "A big group endorsed your opponent the same day."], ["Friendly meetings and some maybes.", "Two local leaders said nice things on the record.", "You're on the shortlist for a few endorsements."], ["Group leaders are calling you back.", "You won over a room full of skeptics.", "Your endorsement list is getting long."]], "trip": [["The San Francisco host double-booked the room.", "DC donors wanted to talk about another candidate.", "Your flight was canceled twice."], ["A few big checks and a lot of small talk.", "A friendly room in Seattle.", "Donors liked you more than the canapés."], ["A Los Angeles fundraiser blew past its goal.", "A DC dinner raised more than your first two races combined.", "Donors were asking how to host the next one."]], "cable": [["The anchor cut you off three times.", "You froze on a question about a bill you hadn't read.", "They put the wrong name under your face."], ["Four minutes, no mistakes.", "The clip got shared in your party's group chats.", "The anchor seemed to like you."], ["Your answer went viral overnight.", "You got invited back for prime time.", "Donors across the country are calling."]]};
+const ADL={"mail": [["The printer botched the colors. It looks cheap.", "The post office sat on them until the following week.", "A typo in your own name. On every single one.", "They went to the wrong ZIP code.", "The mailer looked exactly like a pizza coupon, and people tossed it.", "A rainstorm turned a third of them into papier-mâché.", "Your photo had red-eye. Somehow."], ["They landed. People saw them.", "Decent reach, nothing memorable.", "A clean design that people stuck on the fridge.", "Right message, right mailboxes."], ["People are quoting your mailer back to you at the grocery store.", "A neighbor framed it. Seriously.", "It was so good the paper wrote about the mailer itself.", "Volunteers say people at the door bring it up first."]], "radio": [["It ran at 3 a.m. between farm reports.", "The station read the wrong phone number on air.", "A shock jock mocked your ad right after it played.", "It ran during a big game, and nobody heard it.", "The audio was so quiet people turned it up for the next ad.", "Your ad aired right after your opponent’s, and theirs was better."], ["It ran in drive time. People heard it.", "Solid reach with commuters.", "Some listeners remembered the jingle.", "It aired on the right shows."], ["The morning host riffed on your ad for five minutes. Free airtime.", "People are humming your jingle at work.", "Listeners called in to the talk show about it.", "A podcast replayed it as an example of how to do it right."]], "tv": [["It aired the same night as a huge breaking news story.", "The station ran it with the wrong audio track.", "A cable glitch cut it off halfway through.", "It ran during a cooking show for an audience of eleven.", "Your opponent’s ad ran right after with a direct rebuttal.", "The production looked low-budget, and people noticed."], ["Good placement during the evening news.", "People saw it. Some talked about it.", "A clean, solid spot. It did the job.", "It reached the people who actually vote."], ["It ran during the playoff game and everyone saw it.", "The local news covered your ad as a story.", "People recognize you at the coffee shop now.", "Your ad’s closing line became a local catchphrase."]]};
+const MEDIA={mail:{n:'Mailers',cost:500,reach:5,ic:'act-mailers'},radio:{n:'Radio',cost:1200,reach:8,ic:'act-radio'},tv:{n:'TV',cost:3000,reach:15,ic:'act-tv'}};
+const MSGN={pos:'Positive',contrast:'Contrast',attack:'Attack'};
+const ADHINT={pos:'Positive ads lift you without touching your opponent.',contrast:'Contrast ads compare your record with theirs. A middle path.',attack:'Attack ads hit hard but cost integrity, and your opponent may answer.'};
+const JOBS=[{k:'canvass',n:'Canvassing',d:'Name rec and approval'},{k:'phone',n:'Phone banking',d:'Small-donor money'},{k:'lit',n:'Lit drops and yard signs',d:'Cheap name rec, best late'},{k:'events',n:'Event staff',d:'Better town halls'},{k:'recruit',n:'Recruiting',d:'Bring in friends'}];
+const GEN=[{id:'w',n:'Woman'},{id:'m',n:'Man'},{id:'n',n:'Nonbinary'}];
+const CAND={m:'char-candidate',w:'char-candidate-woman',n:'char-candidate-nb'};
+const PR={w:'her',m:'him',n:'them'};
+const RSTART={council:'2027-07-12',mayor:'2029-07-16',house:'2029-07-16',congress:'2032-06-15'};
+const EX={
+a1:['Freedom of speech, religion and the press, plus the right to assemble and petition the government.','Government can set more limits, for example on protests, ads or hateful speech.','Government should almost never limit speech, worship or the press.','Rallies, press questions, protest permits.'],
+a2:['The right to keep and bear arms.','Supports more gun laws: background checks, permits, limits on some weapons.','Opposes most limits on owning and carrying guns.','The gun shop ribbon-cutting, public safety.'],
+a4:['Protection from unreasonable searches and seizures by the government.','Police can search with less evidence when safety is at stake.','Police need a warrant for nearly everything, including phones and data.','The police budget hearing, public safety.'],
+a5:['Due process, the right not to testify against yourself, no double jeopardy, and fair payment when government takes property.','Fewer limits on investigations and on taking land for public projects.','Strong protections for suspects and property owners.','Development fights, public safety.'],
+a6:['In a criminal case: a speedy public trial, an impartial jury, a lawyer, and the right to face witnesses.','Courts can move slower or trim procedures to manage caseloads.','Fund public defenders and protect every trial right.','Court and public safety cards.'],
+a7:['A jury trial in many civil lawsuits, such as disputes over money or injuries.','Comfortable with arbitration and limits on lawsuits.','Keep juries for civil cases and limit forced arbitration.','Business and lawsuit cards.'],
+a8:['No excessive bail or fines, and no cruel and unusual punishment.','Tougher sentences and higher bail are acceptable.','Limit harsh sentences, cash bail and steep fines.','Public safety and jail cards.'],
+a9:['People have rights beyond the ones the Constitution lists.','Rights should be limited to what the text spells out.','Courts should recognize unlisted rights, such as privacy.','Privacy and personal-freedom cards.'],
+a10:['Powers not given to the federal government belong to the states or the people.','National rules should usually win over state and local ones.','States and cities should decide most things for themselves.','State-versus-federal fights, local control.'],
+a14:['Equal protection of the laws and due process from state governments, plus birthright citizenship.','A narrower reading, with fewer federal requirements on states.','A broad reading, with strong guarantees of equal treatment.','Civil rights and equality cards.'],
+safety:['Programs that help people with food, housing, income and job loss.','Smaller programs, more reliance on charities and families.','Bigger programs paid for by government.','The food bank, the homeless camp.'],
+abort:['Laws on when and how abortion is allowed.','More restrictions on abortion.','Fewer restrictions on abortion.','The dueling rallies.'],
+tax:['How much government collects, and how much it spends on services.','Lower taxes, fewer services.','Higher taxes for more services.','The parks levy.'],
+health:['Who pays for health care and who runs it.','Private insurance and market competition.','Government-run or government-paid care.','The clinic closing.'],
+immig:['How many people can move here, and how newcomers are treated.','Tighter limits and stricter enforcement.','More open, with more help for newcomers.','The welcome center.'],
+police:['Police funding and how public safety is handled.','Shift money to mental health, social services and reform.','More officers and bigger budgets.','The police budget, the homeless camp.'],
+climate:['How hard government should push to cut emissions.','Light rules that protect costs and jobs.','Aggressive action, even at a higher cost.','Electric buses.']};
+
+// Event cards. Each choice: t text, s small note, fx effects.
+const CARDS=[
+{id:'comp',tag:'Scandal',art:'newspaper',h:'The workers\u2019 comp memo',p:'A leaked memo from Timberline Mutual, the insurer that covers workers\u2019 comp for most employers in the state, shows adjusters earned bonuses for closing injured workers\u2019 claims fast. The same quarter, executives held a retreat at a coast resort. Timberline\u2019s PAC gave $1,000 to your campaign last spring.',c:[
+ {t:'Call for an independent audit',s:'Workers cheer, insurers don\u2019t forget',fx:{D:3,I:3,R:-1,press:3,en:-5}},
+ {t:'Return the $1,000 and say why',s:'Clean hands, lighter wallet',fx:{funds:-1000,integ:6,I:2,press:2}},
+ {t:'\u201cThe system works for most people\u201d',s:'Business likes it, workers don\u2019t',fx:{R:3,D:-3,I:-2,integ:-4,press:-2}},
+ {t:'\u201cThat\u2019s a state issue, not a city one\u201d',s:'Technically true, sounds like a dodge',fx:{cred:-2,integ:-2,en:2}}]},
+{id:'dev',tag:'Donor',art:'house',h:'A developer wants a friend',p:'Brightline Homes offers $5,000 if you go easy on the Ward 2 rezoning fight.',c:[
+ {t:'Take the money',s:'Funds up, integrity down',fx:{funds:5000,integ:-12,app:-1}},
+ {t:'Turn it down',s:'Clean, but broke',fx:{integ:5,app:1,opp:2}},
+ {t:'Take it, tell reporters you refused',s:'Big lie, big money',fx:{funds:5000,integ:-22,app:2}}]},
+{id:'tix',tag:'Press',art:'mic',h:'About those parking tickets',p:'A Statesman reporter found $340 in unpaid parking tickets from 2019 with your name on them.',c:[
+ {t:'"Guilty. I paid them this morning."',s:'Small hit, honest',fx:{app:-2,integ:5,funds:-340,press:3}},
+ {t:'"Those aren\u2019t mine."',s:'They are yours',fx:{integ:-12,app:1,press:-4}}]},
+{id:'pot',tag:'Crisis',art:'cone',h:'The pothole that ate a Prius',p:'A sinkhole-sized pothole on Commercial Street swallows a car on live TV.',c:[
+ {t:'Show up with a shovel',s:'Great photo op',fx:{rec:5,app:2,en:-5,press:2}},
+ {t:'Blame the city manager',s:'Your base likes a villain',fx:{party:3,other:-2}},
+ {t:'Promise every pothole fixed in 90 days',s:'You can\u2019t deliver that',fx:{app:5,integ:-8,cred:-3}}]},
+{id:'atk1',tag:'Attack',art:'boom',h:'Pruitt swings first',p:'Dale Pruitt tells the paper you "have never signed the front of a paycheck."',c:[
+ {t:'Ignore it',s:'Lingers a while',fx:{app:-2,en:3}},
+ {t:'Rebut with your record',s:'Solid if true',fx:{app:2,en:-4}},
+ {t:'Counterattack: his store failed inspection',s:'Your party cheers',fx:{party:3,other:-2,opp:-3,integ:-2}},
+ {t:'Claim you ran a 40-person company',s:'You ran a lemonade stand',fx:{opp:-4,integ:-14,app:2}}]},
+{id:'slate',tag:'Party',art:'flag',h:'Join the slate?',p:'The county party chair wants you to endorse their whole slate of candidates.',c:[
+ {t:'Endorse the slate',s:'Party up, other side down',fx:{party:7,other:-4,cred:2}},
+ {t:'Stay independent',s:'Annoys the chair',fx:{party:-4,other:5}}]},
+{id:'brew',tag:'Donor',art:'mug',h:'Pints for the candidate',p:'A local brewery offers to host a fundraiser night.',c:[
+ {t:'Book it',s:'Money and buzz',fx:{funds:1500,rec:3,en:-5}},
+ {t:'Book it, and keep the bar tab off the books',s:'An unreported donation',fx:{funds:3200,integ:-10}}]},
+{id:'deb',off:1,tag:'Debate',art:'mic',h:'Neighborhood debate night',p:'The Ward 2 neighborhood association invites both candidates to a debate.',c:[
+ {t:'Prep hard and show up',s:'Uses your energy',fx:{app:4,rec:3,en:-12,press:2}},
+ {t:'Skip it',s:'Empty chair photo',fx:{app:-4,opp:2,en:6,press:-2}}]},
+{id:'union',tag:'Endorsement',art:'flag',h:'The union wants a promise',p:'Electricians Local 280 will endorse you if you back their city contract.',c:[
+ {t:'Promise your support',s:'Volunteers, but the other side notices',fx:{party:4,vol:5,other:-3,cred:2}},
+ {t:'Stay noncommittal',s:'No endorsement',fx:{party:-1,app:1}}]},
+{id:'viral',tag:'Viral',art:'phone',h:'You said it wrong',p:'On TV you mispronounce Willamette. The clip has 200,000 views.',c:[
+ {t:'Laugh it off on video',s:'People like a good sport',fx:{rec:6,app:2,press:2,en:-3,party:-1,cred:-3}},
+ {t:'Blame the teleprompter',s:'There was no teleprompter',fx:{rec:3,integ:-6,cred:-6}}]},
+{id:'camp',tag:'Issue',art:'cone',h:'The camp under the bridge',p:'Residents demand the city clear a homeless camp near Riverfront Park.',c:[
+ {t:'Back the sweep',s:'',fx:{},pos:['police',1]},
+ {t:'Oppose the sweep',s:'',fx:{},pos:['police',-1]},
+ {t:'Push for 50 shelter beds first',s:'Middle ground',fx:{app:3,party:1,other:1,en:-6}}]},
+{id:'pac',tag:'Money',art:'money',h:'A PAC with a cute name',p:'"Citizens for Freedom and Puppies" wants to run ads for you. Nobody knows who funds it.',c:[
+ {t:'Let them',s:'Free ads, shady smell',fx:{rec:8,opp:-2,integ:-7}},
+ {t:'Ask them to stop',s:'Clean hands',fx:{integ:4,party:-2}}]},
+{id:'coord',tag:'Staff',art:'phone',h:'Your volunteer lead quits',p:'Your volunteer coordinator got a paying job across town.',c:[
+ {t:'Pay someone $800',s:'Keeps the machine running',fx:{funds:-800,vol:2}},
+ {t:'Run it yourself',s:'Volunteers drift off',fx:{vol:-2,en:-8,rec:1}}]},
+{id:'rumor',tag:'Rumor',art:'boom',h:'Pruitt\u2019s nephew',p:'A tipster says Pruitt\u2019s nephew got a city paving contract without a bid.',c:[
+ {t:'Leak it today',s:'Might not be true',fx:{opp:-5,integ:-6},risk:.4,dirty:1},
+ {t:'Request the documents first',s:'Slower, safer',fx:{integ:3,opp:-2,en:-4}},
+ {t:'Leave it alone',s:'',fx:{en:2,party:-1}}]},
+{id:'favor',tag:'Favor',art:'flag',h:'A school board member calls',p:'She will knock doors for you if you show up at her budget rally.',c:[
+ {t:'Show up',s:'She owes you, you owe her',fx:{vol:3,party:2,en:-8}},
+ {t:'Politely decline',s:'',fx:{en:4,party:-2}}]}];
+
+const BELIEFS=[
+{k:'a1',g:'Bill of Rights',n:'1st: speech, religion, press',ic:'amend-1'},
+{k:'a2',n:'2nd: keep and bear arms',ic:'amend-2'},
+{k:'a4',n:'4th: searches and seizures',ic:'amend-4'},
+{k:'a5',n:'5th: due process, right to silence',ic:'amend-5'},
+{k:'a6',n:'6th: speedy, fair trial',ic:'amend-6'},
+{k:'a7',n:'7th: jury in civil cases',ic:'amend-7'},
+{k:'a8',n:'8th: no cruel or unusual punishment',ic:'amend-8'},
+{k:'a9',n:'9th: rights not listed',ic:'amend-9'},
+{k:'a10',n:'10th: powers left to the states',ic:'amend-10'},
+{k:'a14',n:'14th: equal protection',ic:'amend-14'},
+{k:'safety',g:'Issues',n:'Social safety net',lo:'Cut back',hi:'Expand',ic:'issue-safetynet'},
+{k:'abort',n:'Abortion',lo:'More restrictions',hi:'Fewer restrictions',ic:'issue-abortion'},
+{k:'tax',n:'Taxes',lo:'Cut taxes',hi:'Raise for services',ic:'issue-taxes'},
+{k:'health',n:'Healthcare',lo:'Market-based',hi:'Government-run',ic:'issue-healthcare'},
+{k:'immig',n:'Immigration',lo:'Tighter limits',hi:'More open',ic:'issue-immigration'},
+{k:'police',n:'Policing',lo:'Reform and redirect',hi:'Fund and expand',ic:'issue-policing'},
+{k:'climate',n:'Climate',lo:'Light touch',hi:'Aggressive action',ic:'issue-climate'}];
+BELIEFS.forEach(x=>{x.lo??='Narrow reading';x.hi??='Broad protection';x.w=x.k[0]==='a'&&x.k.length<4?.5:1});
+const BTOPIC={a1:'Free speech',a2:'Gun rights',a4:'Police searches',a5:'Due process',a6:'Fair trials',a7:'Jury trials',a8:'Cruel and unusual punishment',a9:'Unlisted rights',a10:'States\u2019 rights',a14:'Equal protection'},BNAME=Object.fromEntries(BELIEFS.map(x=>[x.k,BTOPIC[x.k]||x.n.replace(/:.*/,'')]));
+const mk=a=>Object.fromEntries(BELIEFS.map((x,i)=>[x.k,a[i]]));
+const PRESET={D:mk([8,3,8,7,7,6,8,6,4,9, 8,8,6,7,7,4,8]),R:mk([8,9,6,7,6,7,5,6,9,6, 3,3,2,3,3,8,3]),I:mk([8,6,7,7,7,7,7,7,6,8, 5,5,4,5,5,6,5])};
+const WARD=mk([7,6,7,7,7,7,7,7,6,8, 5,5,4,5,5,6,5]);
+CARDS.push(
+{id:'gun',tag:'Issue',art:'amend-2',h:'A ribbon-cutting at the gun shop',p:'A new sporting goods and gun store on Lancaster Drive asks you to cut the ribbon.',c:[
+ {t:'Cut the ribbon',s:'Gun owners notice',fx:{rec:3},pos:['a2',1]},
+ {t:'Send a polite no',s:'',fx:{},pos:['a2',-1]},
+ {t:'"I need to study it more."',s:'Dodging',fx:{app:-1,integ:-1,en:2,cred:-1}}]},
+{id:'levy',tag:'Issue',art:'issue-taxes',h:'A parks levy',p:'The city wants a small property tax levy to fix parks and the public pool.',c:[
+ {t:'Endorse the levy',s:'',fx:{},pos:['tax',1]},
+ {t:'Oppose it',s:'',fx:{},pos:['tax',-1]},
+ {t:'Stay out of it',s:'Looks like dodging',fx:{app:-1,integ:-1,en:2}}]},
+{id:'pd',tag:'Issue',art:'issue-policing',h:'The police budget hearing',p:'The chief asks council candidates where they stand on next year\u2019s police budget.',c:[
+ {t:'Back a bigger budget',s:'',fx:{},pos:['police',1]},
+ {t:'Shift money to mental health responders',s:'',fx:{},pos:['police',-1]},
+ {t:'"I need to study it more."',s:'Dodging',fx:{app:-1,integ:-1,en:2,cred:-1}}]},
+{id:'bus',tag:'Issue',art:'issue-climate',h:'Electric buses',p:'The transit district wants electric buses. They cost more up front and less to run.',c:[
+ {t:'Champion the buses',s:'',fx:{},pos:['climate',1]},
+ {t:'Too expensive for now',s:'',fx:{},pos:['climate',-1]},
+ {t:'"I need to study it more."',s:'Dodging',fx:{app:-1,integ:-1,en:2,cred:-1}}]},
+{id:'rally',tag:'Issue',art:'issue-abortion',h:'Dueling rallies on the steps',p:'Rallies for and against abortion rights fill the City Hall steps. Reporters want your stance.',c:[
+ {t:'Speak at the abortion-rights rally',s:'',fx:{rec:2,en:-5},pos:['abort',1]},
+ {t:'Speak at the rally for limits',s:'',fx:{rec:2,en:-5},pos:['abort',-1]},
+ {t:'"That\u2019s a state issue, not a council issue."',s:'Safe, a little slippery',fx:{app:1,integ:-1}}]},
+{id:'welcome',tag:'Issue',art:'issue-immigration',h:'A welcome center',p:'The county proposes a downtown welcome center for newly arrived immigrant families.',c:[
+ {t:'Support it',s:'',fx:{},pos:['immig',1]},
+ {t:'Oppose it',s:'',fx:{},pos:['immig',-1]},
+ {t:'"I need to study it more."',s:'Dodging',fx:{app:-1,integ:-1,en:2,cred:-1}}]},
+{id:'clinic',tag:'Issue',art:'issue-healthcare',h:'The clinic is closing',p:'A neighborhood urgent care is shutting down. A county health program could take it over.',c:[
+ {t:'Push for the county takeover',s:'',fx:{},pos:['health',1]},
+ {t:'Back a private buyer',s:'',fx:{},pos:['health',-1]},
+ {t:'"I need to study it more."',s:'Dodging',fx:{app:-1,integ:-1,en:2,cred:-1}}]},
+{id:'food',tag:'Issue',art:'issue-safetynet',h:'The food bank runs short',p:'The Marion-Polk food bank is short going into winter.',c:[
+ {t:'Push for city money',s:'',fx:{},pos:['safety',1]},
+ {t:'Rally churches and charities instead',s:'',fx:{vol:1},pos:['safety',-1]},
+ {t:'"I need to study it more."',s:'Dodging',fx:{app:-1,integ:-1,en:2,cred:-1}}]});
+const FLIP={id:'flipflop',tag:'Attack',art:'flipflop',h:'"Flip-flopper"',p:'Pruitt\u2019s new mailer puts your old quotes next to your new ones, with a pair of sandals on top.',c:[
+ {t:'"I listened to voters and changed my mind."',s:'Own it',fx:{app:-1,integ:3}},
+ {t:'"I never said that."',s:'You did, on video',fx:{app:1,integ:-10}},
+ {t:'Hit back: Pruitt has changed his mind too',s:'Turns into a mud fight',fx:{opp:-2,party:2,other:-2}}]};
+const CW={council:.08,mayor:.16,house:.15,congress:.18};
+const RACES={
+ council:{ic:'app-icon',even:1.3,tv:.35,title:'Salem City Council, Ward 2',short:'Ward 2',opp:'Dale Pruitt',os:'Pruitt',oic:'char-pruitt',win:'Councilmember',opp0:58,pw:.06,rw:.15},
+ mayor:{even:1.3,tv:1,title:'Mayor of Salem',short:'Salem',opp:'Gail Ostrander',os:'Ostrander',oic:'char-ostrander',win:'Mayor',opp0:64,pw:.06,rw:.22,ic:'race-mayor',d:'Citywide race. Needs a lot more name recognition, and your volunteers matter more.'},
+ congress:{even:1,tv:1.3,title:'U.S. House, Oregon\u2019s 5th District',short:'the 5th District',opp:'Rex Hollander',os:'Hollander',oic:'char-opp-congress',win:'Congress member',opp0:62,pw:.2,rw:.2,primary:true,fed:true,ic:'race-congress',d:'Your first federal race: 20 weeks, a crowded primary in week 8, and a district too big to cover on foot.'},
+ house:{even:1,tv:1.1,title:'Oregon State House, Mid-Valley district',short:'the Mid-Valley district',opp:'Mark Delancey',os:'Delancey',oic:'char-delancey',win:'Representative',opp0:61,pw:.18,rw:.16,primary:true,ic:'race-statehouse',d:'Partisan race with a primary in week 8. Your party has to love you before the general.'}};
+const MGRS={
+ fixer:{n:'Vince',t:'The Fixer',ic:'char-vince',cost:600,d:'Unlocks dirty tricks and finds money. Scandals stick to you harder.'},
+ straight:{n:'Rosa',t:'The Straight Shooter',ic:'char-rosa',cost:300,d:'Integrity slowly recovers every week. Dirty options disappear and call time raises less.'},
+ nerd:{n:'Priya',t:'The Data Nerd',ic:'char-priya',cost:400,d:'Shows exact numbers on every choice and narrows the odds on your actions and ads.'},
+ insider:{n:'Hal',t:'The Party Insider',ic:'char-hal',cost:0,d:'Brings $400 a week in party money, but wants you on the party line.'}};
+const MW={fixer:{funds:.002,opp:-1.5,integ:.05,press:.1},straight:{integ:1,app:.5,opp:-.2,en:.3,press:.3},nerd:{app:1,rec:.3,party:.3,other:.3,integ:.4,funds:.0005,opp:-.8,vol:.3,en:.15,press:.2},insider:{party:1.5,funds:.001,other:-.2,app:.3}};
+const FIXCARDS=[
+{id:'oppo',tag:'Dirt',art:'boom',h:'Opposition research',p:'Vince found court records from Pruitt\u2019s messy business dispute in 2011.',c:[
+ {t:'Feed it to a blogger',s:'Hard to trace back to you',fx:{opp:-7,integ:-8},risk:.3,dirty:1},
+ {t:'Shred it',s:'Vince sighs',fx:{integ:2,funds:-200}}]},
+{id:'push',tag:'Dirt',art:'phone',h:'A push poll',p:'For $1,000, a call center will ask voters, "Would you still vote for Pruitt if you knew..."',c:[
+ {t:'Run it',s:'Spreads doubt',fx:{funds:-1000,opp:-5,integ:-6},dirty:1},
+ {t:'Pass',s:'',fx:{opp:1,integ:1}}]},
+{id:'bag',tag:'Money',art:'money',h:'Cash in a gym bag',p:'A contractor\u2019s cousin drops off $6,000 in cash. No paperwork.',c:[
+ {t:'Take it',s:'Very illegal',fx:{funds:6000,integ:-15},risk:.35,dirty:1},
+ {t:'Send it back',s:'',fx:{integ:3,opp:1}}]}];
+const MESSAGE={id:'message',tag:'Party',art:'flag',h:'Hal wants you on message',p:'"The caucus is getting calls. Some of your positions are way off the party line. Fix it and the money keeps coming."',c:[
+ {t:'Move closer to the party line',s:'Counts as changing your positions',fx:{party:3,integ:-1},party:1},
+ {t:'Tell Hal no',s:'Party money pauses',fx:{party:-5,integ:2},nomoney:1}]};
+const QUIT={id:'quit',tag:'Staff',art:'boom',h:'Your manager quit',p:'After being overruled one too many times, your manager walked out.',c:[
+ {t:'Wish them well',s:'',fx:{app:-1,funds:300}}]};
+const LEAK={id:'leak',tag:'Scandal',art:'boom',h:'Vince talks',p:'Your old fixer gives the paper a long interview about how your campaign really works.',c:[
+ {t:'Deny everything',s:'',fx:{app:-3,integ:-6,party:2}},
+ {t:'Admit the parts that are true',s:'',fx:{app:-5,integ:5}}]};
+const ANSWER={id:'answer',tag:'Attack',art:'boom',h:'Pruitt answers your ad',p:'Pruitt\u2019s campaign fires back with its own ad calling yours a lie.',c:[
+ {t:'Fire back with a new ad',s:'$800',fx:{funds:-800,opp:-2,integ:-2}},
+ {t:'Let it go',s:'',fx:{app:-2,en:2}},
+ {t:'Pull your ad and take the high road',s:'',fx:{integ:4,app:-1}}]};
+function calloutCard(){const k=(S.co||{}).k||'tax',nm=BNAME[k];return {id:'callout',tag:'Attack',art:BELIEFS.find(x=>x.k===k).ic,h:`Pruitt runs an ad on your ${nm.toLowerCase()} stance`,p:`\u201c${S.name} picked a side on ${nm.toLowerCase()}. Can you trust ${PR[S.gen]||'them'}?\u201d The ad runs all week.`,c:[
+ {t:'Stand by it',s:'Your base cheers',fx:{integ:3,party:2,other:-3}},
+ {t:'Say you were misunderstood',s:'A soft flip',fx:{integ:-5,other:1}},
+ {t:'Ignore it',s:'',fx:{app:-2,en:3}}]}}
+CARDS.push(
+{id:'excl',tag:'Press',art:'card-newspaper',h:'The paper wants an exclusive',p:'A Statesman reporter asks for a sit-down interview this week.',c:[
+ {t:'Give them the hour',s:'',fx:{press:7,rec:3,en:-6}},
+ {t:'"Send me your questions in writing."',s:'',fx:{press:-3,en:3}},
+ {t:'Give it to a friendly blogger instead',s:'',fx:{press:-6,party:3,rec:1}}]},
+{id:'story',tag:'Press',art:'char-reporter',h:'An unflattering story',p:'The paper runs a story saying your campaign overstated your record.',c:[
+ {t:'Call it fake news',s:'Fires up some voters, angers others',fx:{press:-12,R:4,D:-3,I:-2}},
+ {t:'Correct the record politely',s:'',fx:{press:4,integ:1,en:-3,cred:2}},
+ {t:'Ignore it',s:'',fx:{app:-1,en:2}}]},
+{id:'scoop',tag:'Press',art:'card-phone',h:'Leak a scoop?',p:'You have a juicy detail about the city budget. A friendly reporter would love it first.',c:[
+ {t:'Leak it to them',s:'They owe you one',fx:{press:6,opp:-2,integ:-3}},
+ {t:'Save it for a press conference',s:'',fx:{rec:3,en:-5}}]});
+const PROFILE={id:'profile',tag:'Press',art:'card-newspaper',h:'"Is anyone this perfect?"',p:'The Statesman is writing a deep profile. They found an old r\u00e9sum\u00e9 of yours that rounded up a job title.',c:[
+ {t:'Own it with a laugh',s:'',fx:{integ:-3,press:5,app:1}},
+ {t:'Deny it',s:'They have the document',fx:{integ:-10,press:-8,party:1}}]};
+
+const ILLS=[
+ {k:'cold',n:'a head cold',wt:40,w:1,lose:2,en:6,p:'You wake up sounding like a foghorn. Your nose is the color of a campaign sign.'},
+ {k:'flu',n:'the flu',wt:20,w:2,lose:4,en:10,p:'Fever, chills and a cough that scares the dogs. The doctor says it\u2019s the flu.'},
+ {k:'food',n:'food poisoning',wt:12,w:1,lose:3,en:8,p:'The chili at the Grange cook-off was a mistake. Everyone in the photo line knows it.'},
+ {k:'noro',n:'a stomach bug',wt:10,w:1,lose:3,en:8,p:'Half the church potluck went down with a stomach bug, and so did you.'},
+ {k:'strep',n:'strep throat',wt:8,w:1,lose:2,en:6,p:'Your throat feels like you swallowed a yard sign. Strep, says the urgent care.'},
+ {k:'pink',n:'pinkeye',wt:6,w:1,lose:1,en:2,p:'Pinkeye, probably from all the hand-shaking. You look like you\u2019ve been crying on camera.'},
+ {k:'oak',n:'poison oak',wt:6,w:1,lose:1,en:4,p:'You cut through a vacant lot while canvassing. Now both arms itch like crazy.'},
+ {k:'back',n:'a thrown-out back',wt:6,w:2,lose:2,en:6,p:'You lifted a box of yard signs the wrong way. Your back has filed a formal complaint.'},
+ {k:'shingles',n:'shingles',wt:3,w:3,lose:2,en:8,p:'A painful rash and a doctor who says \u201cstress\u201d twice. It\u2019s shingles.'},
+ {k:'lep',n:'Hansen\u2019s disease',wt:.4,w:3,lose:2,en:6,p:'The rash from your Texas road trip turns out to be Hansen\u2019s disease, the illness once called leprosy. It\u2019s curable with antibiotics and barely contagious, but you know which word the headline will use.'}];
+function sickCard(){const x=S.sick||{k:'cold',n:'a cold',p:''};const lep=x.k==='lep';return {id:'sick',tag:'Health',art:'card-sick',h:lep?'The word nobody wants in a headline':`You\u2019re sick: ${x.n}`,p:x.p+(lep?'':` Expect to lose about ${x.lose/2} day${x.lose>2?'s':''} a week for ${x.w} week${x.w>1?'s':''}.`),c:lep?[
+ {t:'Hold a press conference with your doctor',s:'Honest, and a public health lesson',fx:{integ:6,press:4,cred:2,rec:4,en:-4}},
+ {t:'Call it \u201ca skin thing\u201d',s:'Buys time until someone checks',fx:{integ:-8,cred:-3}},
+ {t:'Joke about it on the radio',s:'Some laugh, some wince',fx:{rec:5,I:2,cred:-2,press:1}}]:[
+ {t:'Cancel events and rest',s:'Get well faster, lose ground this week',fx:{en:6,fam:3,rec:-1,opp:1}},
+ {t:'Power through',s:'Keep your schedule, risk making it worse',fx:{en:-10,cred:1,vol:-1}},
+ {t:'Keep it quiet',s:'Nobody needs to know',fx:{integ:-3,en:-4}}]}}
+const MH={id:'mh',tag:'Health',art:'card-phone',h:'Something isn\u2019t right',p:'You haven\u2019t slept a full night in weeks. You stopped calling your sister back. This morning you sat in the car outside the office for an hour and couldn\u2019t go in. Your doctor uses the word depression.',c:[
+ {t:'Get treatment and say so publicly',s:'Lose two weeks, gain a lot of respect',fx:{integ:8,cred:3,D:3,I:3,R:1,press:4,fam:8,en:15}},
+ {t:'Get treatment quietly, call it the flu',s:'Privacy, plus a small lie',fx:{integ:-4,fam:6,en:12}},
+ {t:'Push through to Election Day',s:'Nobody sees it, until they do',fx:{en:-8,fam:-6,cred:-2}}]};
+const OMH={id:'omh',tag:'Opportunity',art:'card-newspaper',h:'A tip about your opponent',p:'A consultant says he can prove your opponent spent time in a psychiatric hospital years ago. He wants $2,000 to put it in a mailer.',c:[
+ {t:'Throw him out of the office',s:'Decent, and people hear about it',fx:{integ:6,press:3,I:2}},
+ {t:'Pay for the mailer',s:'Low blow, likely backlash',fx:{funds:-2000,opp:-3,integ:-15,press:-6,D:-3,I:-4}},
+ {t:'Say publicly that mental health is off-limits',s:'Classy, and costs you a news day',fx:{integ:4,cred:2,D:2,I:2,opp:1}}]};
+const GAFFE={id:'gaffe',tag:'Gaffe',art:'card-boom',h:'Running on fumes',p:'Exhausted, you snapped at a voter on camera.',c:[
+ {t:'Apologize right away',s:'',fx:{app:-2,integ:2,press:2,cred:-2}},
+ {t:'Blame a long day',s:'',fx:{app:-3,press:-2,en:3,cred:-4}}]};
+const BGCARDS={
+ state:{id:'bureau',tag:'Attack',art:'card-boom',h:'\u201cA career bureaucrat\u201d',p:'Pruitt says you\u2019ve spent your whole life inside government and don\u2019t understand real jobs.',c:[
+  {t:'Own it: "I know how to make government work"',s:'',fx:{cred:3,party:1,I:-2}},
+  {t:'Talk up your side job instead',s:'A stretch',fx:{integ:-3,I:1}}]},
+ doc:{id:'clinic2',tag:'Background',art:'issue-healthcare',h:'A patient needs you',p:'Your clinic calls. One of your longtime patients is in trouble, on a big campaign day.',c:[
+  {t:'Go to the clinic',s:'',fx:{en:-8,integ:3,cred:2,rec:-1}},
+  {t:'Send a colleague',s:'',fx:{en:2,integ:-2,app:1}}]},
+ plumb:{id:'novelty',tag:'Press',art:'card-newspaper',h:'\u201cThe plumber candidate\u201d',p:'A TV segment treats your campaign as a quirky human-interest story.',c:[
+  {t:'Lean into it with a toolbox photo',s:'',fx:{rec:5,cred:-3,I:2}},
+  {t:'Insist on talking policy',s:'',fx:{cred:3,rec:-1,en:-3}}]}};
+const FAMCARDS=[
+ {id:'recital',tag:'Family',art:'night-win',h:'The recital',p:'Your kid\u2019s recital is tonight, at the same time as a donor dinner.',c:[
+  {t:'Go to the recital',s:'',fx:{fam:10,funds:-800,en:2}},
+  {t:'Go to the dinner',s:'',fx:{fam:-10,funds:1500,en:-4}}]},
+ {id:'ultimatum',tag:'Family',art:'card-boom',h:'An ultimatum at home',p:'\u201cI barely see you anymore. Something has to change.\u201d',c:[
+  {t:'Take next weekend off',s:'Costs a day next week',fx:{fam:12,en:4},hd:2},
+  {t:'\u201cAfter the election, I promise.\u201d',s:'',fx:{fam:-8,integ:-1,en:-3}}]},
+ {id:'neverhome',tag:'Press',art:'char-reporter',h:'\u201cWhere\u2019s your family?\u201d',p:'A reporter asks why your family never shows up at your events.',c:[
+  {t:'Bring them to the next event',s:'',fx:{fam:-3,I:2,press:2}},
+  {t:'Keep them out of it',s:'',fx:{fam:3,press:-2}}]}];
+const ECHO={
+ 'mh:0':[{g:1,h:'Back, in shorts',p:'You return to the trail in gym shorts and a hoodie. A voter says it\u2019s the first time a politician looked like her husband.',c:[{t:'Keep the shorts',fx:{rec:4,I:3,cred:-1,R:-1}},{t:'Back to the suit',fx:{cred:2,rec:1}}]},
+  {g:1,h:'The letter',p:'A high school student writes that your announcement got her to ask for help. She gave permission to share it.',c:[{t:'Read it at a town hall',fx:{press:3,D:2,I:2,en:-3}},{t:'Write back privately',fx:{integ:3,fam:2}}]}],
+ 'mh:1':[{g:0,h:'\u201cThe flu,\u201d again',p:'A reporter asks your old staffer how the flu went. The staffer pauses too long.',c:[{t:'Tell the truth now',fx:{integ:4,cred:-2,press:2}},{t:'Repeat the flu story',fx:{integ:-6,cred:-3}}]}],
+ 'mh:2':[{g:0,h:'The meltdown clip',p:'Someone films you staring at a podium for a full minute without speaking.',c:[{t:'Explain what\u2019s been going on',fx:{integ:5,cred:-2,D:2,I:2}},{t:'Blame a bad microphone',fx:{integ:-5,cred:-4}}]}],
+ 'omh:1':[{g:0,h:'The mailer leaks',p:'The consultant\u2019s invoice, with your campaign\u2019s name on it, ends up at the Statesman.',c:[{t:'Apologize to your opponent',fx:{integ:5,press:2,opp:1}},{t:'Blame a rogue staffer',fx:{integ:-8,cred:-4}}]}],
+ 'comp:0':[{g:0,h:'Timberline returns fire',p:'Timberline\u2019s lobbyist tells business groups you\u2019re \u201cbad for the climate.\u201d Two donors stop returning calls.',c:[{t:'Hold a press call with injured workers',fx:{D:2,I:2,press:2,en:-6}},{t:'Soften your tone',fx:{integ:-3,R:1,cred:-2}}]},
+  {g:1,h:'The injured roofer',p:'A roofer whose claim was closed early thanks you on the evening news. His story goes everywhere.',c:[{t:'Stand beside him at a rally',fx:{rec:4,D:2,I:2,en:-5}},{t:'Thank him privately',fx:{integ:3,fam:2,rec:1}}]}],
+ 'comp:1':[{g:1,h:'The only one who gave it back',p:'The Statesman lists every candidate who took Timberline money. You\u2019re the one who returned it.',c:[{t:'Challenge your opponent to do the same',fx:{opp:-2,press:2,integ:-1}},{t:'Let the story speak for itself',fx:{integ:3,I:2}}]}],
+ 'comp:2':[{g:0,h:'\u201cWorks for most people\u201d',p:'A union local prints your quote on a flyer next to a photo of a man in a back brace.',c:[{t:'Say you misspoke',fx:{cred:-3,D:1,press:1}},{t:'Stand by it',fx:{R:2,D:-2,I:-2,integ:2}}]}],
+ 'comp:3':[{g:0,h:'Not your issue?',p:'A reporter notes the city buys its own workers\u2019 comp coverage from Timberline.',c:[{t:'Admit you didn\u2019t know',fx:{cred:-3,integ:3}},{t:'Promise a review of the city contract',fx:{D:2,I:2,en:-4,party:-1}}]}],
+ 'pot:0':[{g:0,h:'Remember the shovel?',p:'The city workers\u2019 union says your photo op got in the paving crew\u2019s way.',c:[{t:'Apologize to the crew',fx:{party:-1,integ:2,en:-3}},{t:'Say you were just helping',fx:{press:-2,cred:-2,party:1}}]},
+  {g:0,h:'The price tag',p:'Someone zoomed in on your shovel photo. The price tag is still on the handle.',c:[{t:'Laugh at yourself',fx:{cred:-3,press:2}},{t:'Claim it was borrowed',fx:{integ:-5,cred:-2,app:1}}]},
+  {g:1,h:'The paving crew calls',p:'The crew you helped posts a photo thanking you and invites you back.',c:[{t:'Go back out with them',fx:{rec:3,party:2,en:-6}},{t:'Thank them and stay on schedule',fx:{app:1,en:2,press:-1}}]}],
+ 'pot:2':[{g:0,h:'Day 91',p:'A reporter counts the potholes still open after your 90-day promise.',c:[{t:'Admit you overpromised',fx:{integ:3,cred:-4}},{t:'Blame the city budget',fx:{integ:-3,cred:-2,party:1}}]}],
+ 'dev:0':[{g:0,h:'Brightline wants its favor',p:'The developer calls. The rezoning vote is next week.',c:[{t:'Deliver the favor',fx:{funds:2000,integ:-8,app:-2}},{t:'Refuse and return the money',fx:{funds:-5000,integ:6,press:2}}]}],
+ 'dev:1':[{g:0,h:'Brightline strikes back',p:'Brightline quietly pays for a mailer against you.',c:[{t:'Expose who paid for it',fx:{opp:-2,press:2,en:-4}},{t:'Let it slide',fx:{app:-2,en:2}}]},
+  {g:1,h:'The developer who tried to buy a seat',p:'The paper runs a story on Brightline\u2019s offers to candidates. You\u2019re the one who said no.',c:[{t:'Give the paper a quote',fx:{press:4,integ:2,en:-2}},{t:'Stay humble and quiet',fx:{integ:3,rec:-1}}]}],
+ 'dev:2':[{g:0,h:'The check stub',p:'A copy of Brightline\u2019s $5,000 check to your campaign surfaces.',c:[{t:'Come clean',fx:{integ:4,app:-4,press:2}},{t:'Call it a forgery',fx:{integ:-12,press:-6,party:2}}]}],
+ 'tix:0':[{g:0,h:'\u201cThe scofflaw candidate\u201d',p:'A talk radio host spends a whole segment mocking your parking tickets.',c:[{t:'Call in to the show',fx:{rec:3,cred:1,en:-4,press:1}},{t:'Ignore him',fx:{app:-1,en:2}}]},
+  {g:1,h:'Owning it',p:'Letters to the editor praise a candidate who owns their mistakes.',c:[{t:'Share the letters',fx:{integ:1,press:2,party:-1}},{t:'Move on',fx:{app:1,rec:-1}}]}],
+ 'tix:1':[{g:0,h:'The ticket records',p:'The city posts its ticket records. Your name is on every one.',c:[{t:'Apologize',fx:{integ:3,cred:-4,app:-2}},{t:'Blame a staffer',fx:{integ:-8,cred:-3,party:1}}]}],
+ 'viral:0':[{g:1,h:'The clip comes back',p:'Your laugh-it-off video goes viral again, this time as a model of handling a slip.',c:[{t:'Post a follow-up',fx:{rec:4,press:1,en:-2}},{t:'Let it ride',fx:{rec:2,en:1,cred:-1}}]},
+  {g:0,h:'\u201cNot taking it seriously\u201d',p:'A columnist says your joking shows you don\u2019t take the job seriously.',c:[{t:'Answer with a policy speech',fx:{cred:3,en:-6}},{t:'Joke about that too',fx:{cred:-3,rec:2}}]}],
+ 'viral:1':[{g:0,h:'There was no teleprompter',p:'The station posts the raw footage. No teleprompter in sight.',c:[{t:'Admit it',fx:{integ:3,cred:-3}},{t:'Insist there was one',fx:{integ:-8,cred:-4,party:1}}]}],
+ 'union:0':[{g:0,h:'The contract vote',p:'The union\u2019s contract comes up, and business groups are watching your vote.',c:[{t:'Keep your promise',fx:{party:3,other:-3,integ:3}},{t:'Break it',fx:{integ:-8,vol:-4,other:2}}]}],
+ 'brew:1':[{g:0,h:'The bar tab',p:'An elections auditor asks about an unreported in-kind donation.',c:[{t:'Report it and pay the fine',fx:{funds:-1500,integ:3,press:1}},{t:'Say it was a personal tab',fx:{integ:-8,press:-3,funds:200}}]}],
+ 'pac:0':[{g:0,h:'Who funds the puppies?',p:'Reporters trace the PAC\u2019s money to an out-of-state oil company.',c:[{t:'Denounce the PAC',fx:{integ:2,rec:-2,press:2}},{t:'Shrug it off',fx:{integ:-5,press:-3,party:1}}]}],
+ 'favor:0':[{g:0,h:'She calls in the favor',p:'The school board member wants your public support for her bond measure.',c:[{t:'Endorse the bond',fx:{party:2,other:-2,en:-3}},{t:'Decline',fx:{vol:-3,integ:1}}]}],
+ 'slate:0':[{g:0,h:'A slate member stumbles',p:'One of the candidates you endorsed is caught in a scandal.',c:[{t:'Withdraw your endorsement',fx:{party:-3,integ:2}},{t:'Stand by them',fx:{party:2,integ:-3,press:-2}}]}],
+ 'coord:1':[{g:0,h:'You dropped a ball',p:'Running volunteers yourself, you double-booked a canvass and a town hall.',c:[{t:'Hire help now',fx:{funds:-800,vol:1}},{t:'Push through',fx:{en:-10,cred:-1,funds:200}}]}],
+ 'excl:0':[{g:0,h:'The quote',p:'The exclusive runs with your most awkward quote as the headline.',c:[{t:'Clarify online',fx:{cred:-1,press:-1,en:-2}},{t:'Let it go',fx:{cred:-2,en:1}}]},
+  {g:1,h:'A glowing profile',p:'The interview runs as a warm, fair profile.',c:[{t:'Share it everywhere',fx:{rec:3,press:1,party:-1}},{t:'Thank the reporter',fx:{press:3,en:-1}}]}],
+ 'story:0':[{g:0,h:'The paper doubles down',p:'The Statesman publishes the documents behind its story.',c:[{t:'Admit the story was fair',fx:{integ:3,cred:-3,R:-2}},{t:'Keep calling it fake',fx:{press:-6,R:2,D:-2,I:-2,integ:-3}}]}],
+ 'scoop:0':[{g:0,h:'Who leaked it?',p:'Rival reporters figure out where the scoop came from.',c:[{t:'Own it',fx:{press:-3,integ:2}},{t:'Deny it',fx:{integ:-6,press:-4,party:1}}]}],
+ 'donor:1':[{g:0,h:'Your donor wants the favor',p:'The donor who backed you calls about that promise.',c:[{t:'Lean their way',fx:{funds:1000,integ:-5,app:-1}},{t:'Back out of the promise',fx:{integ:2,party:-1,opp:2,rel:-40}}]}],
+ 'debinv:1':[{g:0,h:'The empty chair',p:'Pruitt\u2019s new mailer shows an empty chair with your name on it.',c:[{t:'Challenge him to a rematch',fx:{cred:1,en:-4,press:1}},{t:'Ignore it',fx:{app:-2,cred:-2,en:2}}]},
+  {g:1,h:'Glad you skipped it',p:'The debate turned into a shouting match. Nobody came out looking good.',c:[{t:'Say you were busy serving voters',fx:{app:1,integ:-1}},{t:'Say nothing',fx:{en:1,rec:-1}}]}],
+ 'debate:win':[{g:1,h:'Your debate moment',p:'A clip of your best answer is still making the rounds.',c:[{t:'Fundraise off it',fx:{funds:1500,en:-4,press:-1}},{t:'Stay on message',fx:{rec:3,cred:1,en:-2}}]}],
+ 'debate:lose':[{g:0,h:'The debate clip',p:'Pruitt\u2019s campaign turned your worst debate moment into an ad.',c:[{t:'Answer it head on',fx:{cred:1,en:-5,press:1}},{t:'Ignore it',fx:{app:-2,cred:-2,en:2}}]}]};
+const DEBINV={id:'debinv',tag:'Debate',art:'debate-stage',h:'You\u2019re invited to debate',p:'The neighborhood associations are hosting a candidate debate. Pruitt already said yes.',c:[
+ {t:'Accept',s:'Ten rapid-fire questions on stage',fx:{cred:1,en:-4}},
+ {t:'Decline',s:'The empty chair will be there',fx:{opp:2,press:-3,en:3}}]};
+const OSTY={council:{n:'folksy',l:['\u201cI\u2019ve run a hardware store for forty years. I know what this town needs.\u201d','\u201cWith respect, that\u2019s a lot of words for not much.\u201d','\u201cFolks here want somebody who answers the phone. That\u2019s me.\u201d','\u201cI don\u2019t do fancy. I do fixed.\u201d']},
+ mayor:{n:'polished',l:['\u201cI\u2019ve voted on this eleven times. Here\u2019s my record.\u201d','\u201cMy opponent means well, but good intentions don\u2019t balance a budget.\u201d','\u201cI have a five-point plan, and it\u2019s on my website.\u201d','\u201cExperience matters. This is a city, not a practice round.\u201d']},
+ congress:{n:'disciplined',l:['\u201cI spent twenty years keeping this county safe. That\u2019s my answer.\u201d','\u201cMy opponent has a lot of plans. I have a record.\u201d','\u201cI\u2019ll keep it short, because voters are busy.\u201d','\u201cThat\u2019s a talking point, not a plan.\u201d']},
+ house:{n:'showman',l:['\u201cLet me tell you a story about a kid on my old football team\u2026\u201d','\u201cThat\u2019s exactly the kind of answer that\u2019s wrong with politics!\u201d','\u201cI\u2019m fired up about this one, folks.\u201d','\u201cWin or lose, I\u2019ll always tell you where I stand.\u201d']}};
+const TONES=[['aggr','Aggressive'],['asrt','Assertive'],['meas','Measured'],['pand','Pander'],['dodge','Dodge']];
+const SCANDAL={id:'scandal',tag:'Scandal',art:'boom',h:'The fact-checkers found it',p:'The Statesman runs a story on your claims. They do not hold up.',c:[
+ {t:'Apologize and own it',s:'Hurts now, heals later',fx:{app:-5,integ:8,press:3}},
+ {t:'Double down',s:'Your base sticks with you',fx:{app:-3,party:3,integ:-8,press:-5}}]};
+const BACKFIRE={id:'backfire',tag:'Backfire',art:'boom',h:'The rumor was false',p:'The nephew\u2019s contract was bid properly. The story turns on you.',c:[
+ {t:'Apologize to Pruitt',s:'Ouch',fx:{app:-4,integ:4,opp:3}},
+ {t:'Say you were misquoted',s:'You were not',fx:{app:-2,integ:-8,opp:3,party:2}}]};
+const ATTACK={id:'attack',tag:'Offense',art:'boom',h:'Go after Pruitt',p:'Your manager has three scripts ready. Pick the tone.',c:[
+ {t:'Fair: his voting record',s:'Modest hit',fx:{opp:-3,other:1,en:-2}},
+ {t:'Sharp: he skipped 9 of 12 meetings',s:'Lands, your base cheers',fx:{opp:-5,party:2,other:-1}},
+ {t:'Dirty: imply he\u2019s in the pocket of developers',s:'No proof',fx:{opp:-8,party:3,integ:-10},dirty:1}]};
+
+const ART={
+house:'<svg viewBox="0 0 120 100"><path d="M10 92h100" stroke="#1f4bd8" stroke-width="4"/><path d="M24 50l36-30 36 30v42H24z" fill="#ffd84a"/><path d="M18 52l42-36 42 36" fill="none" stroke="#ef233c" stroke-width="8" stroke-linejoin="round"/><rect x="50" y="64" width="20" height="28" fill="#1f4bd8"/><rect x="32" y="58" width="12" height="12" fill="#fff"/><rect x="76" y="58" width="12" height="12" fill="#fff"/></svg>',
+mic:'<svg viewBox="0 0 120 100"><rect x="46" y="8" width="28" height="48" rx="14" fill="#ef233c"/><path d="M36 42c0 14 10 24 24 24s24-10 24-24" fill="none" stroke="#1f4bd8" stroke-width="6"/><path d="M60 66v20M42 90h36" stroke="#1f4bd8" stroke-width="6" stroke-linecap="round"/><path d="M52 20h16M52 30h16M52 40h16" stroke="#fff" stroke-width="3"/></svg>',
+cone:'<svg viewBox="0 0 120 100"><ellipse cx="60" cy="88" rx="44" ry="8" fill="#0003"/><path d="M50 12h20l18 72H32z" fill="#ff7a1a"/><path d="M45 34h30l4 14H41zM39 58h42l4 14H35z" fill="#fff"/><rect x="24" y="82" width="72" height="8" rx="3" fill="#1f4bd8"/></svg>',
+boom:'<svg viewBox="0 0 120 100"><path d="M60 6l10 24 24-12-8 26 26 6-24 14 14 24-26-8-8 24-10-22-20 18 2-26-26-2 20-18L12 30l28 4z" fill="#ffd84a" stroke="#ef233c" stroke-width="4" stroke-linejoin="round"/><path d="M48 44h24M48 56h18" stroke="#ef233c" stroke-width="6" stroke-linecap="round"/></svg>',
+flag:'<svg viewBox="0 0 120 100"><path d="M30 8v86" stroke="#1f4bd8" stroke-width="6" stroke-linecap="round"/><path d="M33 12h64l-10 18 10 18H33z" fill="#ef233c"/><path d="M33 22h52M33 38h52" stroke="#fff" stroke-width="5"/><rect x="33" y="12" width="20" height="18" fill="#1f4bd8"/></svg>',
+mug:'<svg viewBox="0 0 120 100"><rect x="32" y="26" width="44" height="62" rx="6" fill="#ffb81c"/><path d="M76 40h12a10 10 0 0 1 0 20H76" fill="none" stroke="#1f4bd8" stroke-width="7"/><path d="M28 28c0-12 10-18 18-14 6-8 20-8 26 0 8-2 14 6 10 14z" fill="#fff"/><path d="M44 42v36M56 42v36" stroke="#fff8" stroke-width="4"/></svg>',
+phone:'<svg viewBox="0 0 120 100"><rect x="38" y="6" width="44" height="88" rx="10" fill="#1f4bd8"/><rect x="43" y="16" width="34" height="62" rx="4" fill="#fff"/><path d="M54 36l14 11-14 11z" fill="#ef233c"/><circle cx="60" cy="86" r="4" fill="#fff"/></svg>',
+money:'<svg viewBox="0 0 120 100"><rect x="14" y="30" width="80" height="44" rx="6" fill="#22b573" transform="rotate(-8 54 52)"/><rect x="26" y="34" width="80" height="44" rx="6" fill="#2fd287"/><circle cx="66" cy="56" r="13" fill="#fff"/><text x="66" y="62" text-anchor="middle" font-size="18" font-weight="800" fill="#22b573" font-family="Inter,sans-serif">$</text></svg>'};
+
+const MGR='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#ffd84a"/><circle cx="20" cy="16" r="7" fill="#7a4a2e"/><path d="M8 36c2-8 7-11 12-11s10 3 12 11" fill="#ef233c"/><circle cx="17" cy="16" r="1.4"/><circle cx="23" cy="16" r="1.4"/></svg>';
+
+let S;
+const fresh=()=>({phase:'splash',name:'',party:'D',bg:'biz',week:1,picks:[],queue:[],seen:[],used:{},tips:{},step:1,b:null,nb:null,bt:{},flips:0,mflips:0,ffHit:false,edit:false,flash:'',office:'council',mgr:null,loy:100,quit:false,msgHit:false,nomoney:0,primDone:false,gen:'w',va:{canvass:0,phone:0,lit:0,events:0,recruit:0},vs:0,wx:{},later:[],co:null,ms:{},mom:0,adb:null,recap:[],pop:'',snd:false,
+ m:{app:42,D:44,R:40,I:42,integ:70,funds:800,rec:15,vol:2,opp:55,en:100,press:50,fam:70,cred:50},hdebt:0,hnext:0,cst:{lead:2,mgmt:2,fin:2,spk:2,grass:2},echo:[],deb:null,debDone:false,prep:false,famHit:0,forced:false,pool:14000,lastCall:-9,rel:{magoo:50,bev:50,hollis:50},dn:null,rev:{},dos:false,clean:0,profHit:false,month:null,log:[],result:null});
+
+const KEYS=[['app','Overall','%'],['D','Democrats','%'],['R','Republicans','%'],['I','Independents','%'],['funds','Funds',''],['rec','Name rec','%'],['vol','Volunteers',''],['en','Energy','%'],['press','Press','%']];
+const own=()=>S.party==='I'?'I':S.party,rivals=()=>S.party==='D'?['R']:S.party==='R'?['D']:['D','R'];
+const A=m=>{const x=MIX[S.office]||MIX.council;return x.D*m.D+x.R*m.R+x.I*m.I};
+function toB(fx){const o={};const add=(k,v)=>o[k]=(o[k]||0)+v;for(const k in fx){const v=fx[k];if(k==='app'){add('D',v);add('R',v);add('I',v)}else if(k==='party')add(own(),v);else if(k==='other'){const r=rivals();r.forEach(b=>add(b,r.length>1?v*.7:v))}else add(k,v)}return o}
+
+function apply(fx0){
+ const m=S.m,fx=toB(fx0);delete fx.rel;
+ for(const k in fx){let d=fx[k];
+  if(['D','R','I','rec'].includes(k)){if(d>0)d=d*(1-m[k]/115);m[k]=cl(m[k]+d)}
+  else if(['en','press','fam','cred'].includes(k))m[k]=cl((m[k]??50)+d);
+  else if(k==='integ')m.integ=cl(m.integ+d);
+  else if(k==='opp')m.opp=cl(m.opp+d,25,85);
+  else m[k]=Math.max(0,(m[k]||0)+d);
+ }
+ m.app=A(m);
+}
+function addB(d){for(const b of ['D','R','I'])S.m[b]=cl(S.m[b]+(d[b]||0));S.m.app=A(S.m)}
+const dist=(a,b)=>{let t=0,w=0;for(const x of BELIEFS){t+=Math.abs(a[x.k]-b[x.k])*x.w;w+=x.w}return t/w};
+const rivalOf=()=>S.party==='R'?'D':'R';
+const partyFx=b=>({D:(2.2-dist(b,PRESET.D))*3,R:(2.2-dist(b,PRESET.R))*3,I:(1.8-dist(b,PRESET.I))*3});
+const diffB=(n,o)=>({D:n.D-o.D,R:n.R-o.R,I:n.I-o.I});
+function flipCost(nb){let app=0,integ=0,moved=[];
+ for(const x of BELIEFS){const d=Math.abs(nb[x.k]-S.b[x.k]);if(!d)continue;
+  const rec=S.week-(S.bt[x.k]??-99)<4?2:1;app+=d*.8*rec*x.w;if(d>=3)integ+=d*1.5*rec*x.w;moved.push(x.k)}
+ return{app,integ,moved}}
+function share(r=0){
+ const m=S.m;
+ let v=50+(m.app-50)*.45+(m.rec-50)*RC().rw+Math.min(m.vol,30)*.18+Math.min(m.funds/1000,6)*.35+(m[own()]-50)*RC().pw-(m.opp-50)*.5-Math.max(0,45-m.integ)*.2+((m.cred??50)-50)*(CW[S.office]||.08)-(S.b?(dist(S.b,WARD)-1.5)*1.2:0)+r;
+ return cl(v,15,85);
+}
+
+const wkDate=w=>{const d=new Date((RSTART[S.office]||RSTART.council)+'T12:00:00');d.setDate(d.getDate()+7*(w-1));return d};
+const fmtD=(d,y)=>d.toLocaleDateString('en-US',y?{month:'short',day:'numeric',year:'numeric'}:{month:'short',day:'numeric'});
+function holiday(w){const a=wkDate(w),a0=new Date(a.getFullYear(),a.getMonth(),a.getDate()),b=new Date(a0);b.setDate(b.getDate()+7);const y=a.getFullYear();
+ const ld=new Date(y,8,1);while(ld.getDay()!==1)ld.setDate(ld.getDate()+1);
+ for(const [d,n] of [[new Date(y,6,4),'Fourth of July week'],[ld,'Labor Day week'],[new Date(y,9,31),'Halloween week']])if(d>=a0&&d<b)return n;return ''}
+function wx(){if(!S.wx[S.week]){const m=wkDate(S.week).getMonth(),p={6:.05,7:.06,8:.2,9:.5,10:.65}[m]??.3;S.wx[S.week]=Math.random()<p?'Rain':'Clear'}return S.wx[S.week]}
+function wxText(){const h=holiday(S.week);return `${wx()==='Rain'?'Rain this week':'Clear skies'}${h?' \u00b7 '+h:''}`}
+function mods(id){let k=1;const why=[];const h=holiday(S.week);
+ if(wx()==='Rain'&&['doors','canvass','lit'].includes(id)){k*=.6;why.push('rain')}
+ if(h&&['doors','vols','canvass','town'].includes(id)){k*=.65;why.push(h.replace(/ week$/,'').toLowerCase().replace('fourth','Fourth').replace('labor','Labor').replace('halloween','Halloween'))}
+ if(h&&id==='call')k*=.85;
+ if(S.mom>4&&['vols','call','recruit'].includes(id)){k*=1.15;why.push('momentum')}
+ if(S.month&&S.month.big==='scandal'&&['vols','call','recruit'].includes(id)){k*=.75;why.push('scandal')}
+ k*=1+.08*({vols:sk('lead'),recruit:sk('lead'),call:sk('fin'),fund:sk('fin'),town:sk('spk'),doors:sk('grass'),canvass:sk('grass')}[id]||0);
+ if(id==='insider'&&S.bg==='state')k*=2;
+ return{k,why}}
+const roll=()=>{let q=Math.random();if(S.mgr==='nerd')q=.25+q*.5;return S.m.en<40?q*.78:q};
+const cov=()=>(.7+S.m.press*.006)*(S.clean>=6?.8:1);
+const poolF=()=>Math.pow(Math.max(0,S.pool)/(POOL[S.office]||30000),.6);
+const tier=q=>q<.22?0:q>.8?2:1;
+const pickLine=(id,t)=>{const a=LINES[id][t];S.usedL=S.usedL||{};const key=id+t,u=S.usedL[key]||(S.usedL[key]=[]);let free=a.map((_,i)=>i).filter(i=>!u.includes(i));if(!free.length){u.length=0;free=a.map((_,i)=>i)}const i=free[Math.random()*free.length|0];u.push(i);return a[i]};
+function adFx(med,msg,tgt,q){const M=MEDIA[med],r=M.reach*(med==='tv'?RC().tv:1)*q*cov(),fx={funds:-costOf(med)};
+ const tb=(()=>{const l=(OPPS[S.office]||{}).lean;const L=l==='X'?(S.party==='R'?'D':'R'):l;return L===own()?rivals()[0]:L})();
+ if(tgt==='their'){fx.rec=r*.3;if(msg==='pos'){fx[tb]=r*.35;fx.party=-r*.06}if(msg==='contrast'){fx.opp=-r*.25;fx[tb]=r*.05}if(msg==='attack'){fx.opp=-r*.45*(knownHot().length?1.4:1);fx[tb]=-r*.18;fx.integ=-3}return fx}
+ if(tgt==='base'){fx.party=r*.5;fx.rec=r*.4}else{fx.rec=r*.6;if(msg==='pos')fx.app=r*.3}
+ if(msg==='contrast'){fx.app=(fx.app||0)+(tgt==='swing'?r*.15:0);fx.opp=-r*.15}
+ if(msg==='attack'){fx.opp=-r*.35*(knownHot().length?1.4:1);fx.integ=-3;if(tgt==='swing')fx.other=-r*.12}
+ return fx}
+const vaTot=()=>Object.values(S.va).reduce((a,b)=>a+b,0);
+function vaFix(){let over=vaTot()-Math.floor(S.m.vol);for(const j of [...JOBS].reverse()){while(over>0&&S.va[j.k]>0){S.va[j.k]--;over--}}}
+function volWork(note){vaFix();const v=S.va,fx={};
+ if(v.canvass){const k=mods('canvass').k;fx.app=.1*v.canvass*k;fx.rec=.18*v.canvass*k}
+ if(v.phone){fx.funds=30*v.phone*mods('call').k*poolF();S.pool-=fx.funds}
+ if(v.lit)fx.rec=(fx.rec||0)+.2*v.lit*(S.week>=11?1.6:1)*(wx()==='Rain'?.7:1);
+ if(v.recruit)fx.vol=Math.round(v.recruit*.3*mods('recruit').k*(.5+Math.random()));
+ const tot=vaTot();
+ if(tot){apply(fx);note('meter-volunteers','Your volunteers',`${JOBS.filter(j=>v[j.k]).map(j=>`${v[j.k]} ${j.n.toLowerCase()}`).join(', ')}.`,fx,1)}
+ if(tot>=.8*S.m.vol&&S.m.vol>=5)S.vs++;else S.vs=0;
+ if(S.vs>=(sk('mgmt')>=3?4:3)){const lost=Math.ceil(S.m.vol*.12);S.m.vol-=lost;S.vs=0;vaFix();note('meter-volunteers','Burnout',`${lost} volunteers quit after three heavy weeks in a row. Give them a lighter week.`,{vol:-lost},0)}}
+let LM=null;
+function hud(){
+ const h=$('#hud');h.hidden=['setup','splash','intro'].includes(S.phase);
+ if(h.hidden)return;
+ const m=S.m;
+ const lp=S.lastPoll,wl=Math.max(0,WEEKS-S.week+1);
+ const glance=`<div class="gl"><div class="cd${wl<=3?' hot':''}"><b>${wl}</b><small>week${wl===1?'':'s'} to Election Day</small></div><div class="lp">${lp==null?'<small>First poll after week 4</small>':`<small>Poll \u00b7 week ${S.lastPollWk||4}${S.prevPoll!=null?(Math.round(lp)>Math.round(S.prevPoll)?' <b style="color:#22b573">\u25b2</b>':Math.round(lp)<Math.round(S.prevPoll)?' <b style="color:var(--red)">\u25bc</b>':''):''}</small><div class="lpb"><u style="width:${lp}%"></u></div><small>You <b>${Math.round(lp)}%</b> \u00b7 ${esc(RC().os)} <b>${Math.round(100-lp)}%</b></small>`}</div></div>`;
+ const strip=`<div class="ofc">${img(RC().ic,'oi')}<div><small>Running for</small><b>${esc(RC().title)}</b><small>${fmtD(wkDate(Math.min(S.week,WEEKS)))} \u00b7 ${wxText()}</small></div>${glance}<button class="opp" data-go="dos" aria-label="Open your opponent’s profile">${img(RC().oic)}<small>vs. ${esc(RC().os)}<br>Tap for profile</small></button><button class="snd" data-go="mus" aria-pressed="${musOn()}">${musOn()?'Music on':'Music off'}</button><button class="snd" data-go="snd" aria-pressed="${!!S.snd}">${S.snd?'Sound on':'Sound off'}</button></div>`;
+ const fl=k=>{if(!LM)return '';const d=(m[k]??0)-(LM[k]??0);return (k==='funds'?Math.abs(d)>=50:Math.abs(d)>=.5)?`<em class="fl ${d>0?'up':'dn'}">${d>0?'+':'\u2212'}${k==='funds'?kmoney(Math.abs(d)):Math.round(Math.abs(d))}</em>`:''};
+ const cell=(k,l)=>{const v=m[k]??50;const sh={D:'Dem',R:'Rep',I:'Ind',cred:'Cred'}[k];return `<div class="m">${img(MICON[k])}<span>${sh?`<em class="lf">${l}</em><em class="ls">${sh}</em>`:l}${k===own()?' \u2605':''}</span><b>${Math.round(v)}%</b><i><u style="width:${v}%"></u></i>${fl(k)}</div>`};
+ h.innerHTML=strip+`<div class="hg">Voters</div>`+[['app','Overall'],['D','Democrats'],['R','Republicans'],['I','Independents']].map(([k,l])=>cell(k,l)).join('')+
+ `<div class="hg">You</div>`+[['en','Energy'],['cred','Credibility'],['fam','Family'],['press','Press']].map(([k,l])=>cell(k,l)).join('')+
+ `<div class="integ"><div class="tr"><span>Liar</span><span style="display:flex;align-items:center;gap:6px">${img('meter-integrity').replace('<img','<img style="width:22px;height:22px"')}Integrity ${Math.round(m.integ)}</span><span>Truthful</span></div><div class="bar"><u style="left:${m.integ}%"></u></div></div>`+
+ `<div class="hl"><span>Funds <b>${kmoney(m.funds)}</b>${fl('funds').replace('class="fl','style="position:relative;right:auto;top:auto" class="fl')}</span><span>Name rec <b>${Math.round(m.rec)}%</b></span><span>Volunteers <b>${Math.floor(m.vol)}</b></span><span>Week <b>${Math.min(S.week,WEEKS)} of ${WEEKS}</b></span></div>`;
+ LM={...m};
+}
+
+function tip(key,text){
+ if(S.tips[key])return '';
+ S.tips[key]=1;
+ return `<div class="mgr">${img('char-rosa')||MGR}<div><b>Rosa, campaign manager</b><br>${text}</div></div>`;
+}
+
+
+(function(){const a=document.createElement('div');a.id='amb';const g=['\u2605','\u2605','\u2726','\u2022'];for(let i=0;i<16;i++){const e=document.createElement('i');e.textContent=g[i%4];e.style.left=(Math.random()*100)+'%';e.style.fontSize=(8+Math.random()*12)+'px';e.style.setProperty('--o',(.08+Math.random()*.14).toFixed(2));e.style.animationDuration=(18+Math.random()*22)+'s';e.style.animationDelay=(-Math.random()*40)+'s';a.appendChild(e)}document.body.appendChild(a)})();
+const TICKF=['Ward 2 pothole count climbs again','City budget hearing runs past 11 p.m.','Local diner unveils the \u201cRecount Reuben\u201d','Library extends weekend hours','Bridge repaint delayed by birds','High school band wins regional title','Yard sign theft reported on three blocks','Farmers market adds Thursday nights','Council debates leaf-blower ordinance, again','Coffee shop poll: 62% want more parking, 38% want more coffee','Transit board approves new bus shelters','Minor-league team announces dollar hot dog night'];
+let TICKT='';
+function ticker(){const t=$('#tick');if(!t)return;const on=['plan','card','report'].includes(S.phase);t.hidden=!on;if(!on)return;const os=RC().os,lp=S.lastPoll;
+ const items=[`${RC().title}: ${Math.max(0,WEEKS-S.week+1)} weeks to Election Day`,lp!=null?`Latest poll: ${S.name} ${Math.round(lp)}%, ${os} ${100-Math.round(lp)}%`:`${os} and ${S.name} both say they\u2019re \u201cfocused on the voters\u201d`,`Weather: ${wxText()}`,`${os} spotted at chamber of commerce breakfast`,...TICKF.slice(S.week%6,S.week%6+5)];
+ const txt=items.join(' \u2022 ');if(txt===TICKT)return;TICKT=txt;const h=items.map(x=>esc(x)).join('<em>\u2605</em>');const sp=t.querySelector('span');sp.innerHTML=h+'<em>\u2605</em>'+h+'<em>\u2605</em>';sp.style.setProperty('--dur',Math.round(txt.length*0.28)+'s')}
+
+const FFCARDS=[['rec','Record ad'],['sick','Get sick'],['lep','Leprosy'],['mh','Mental health'],['omh','Opponent tip'],['comp','Workers\u2019 comp'],['dev','Developer bribe'],['donor','Big donor'],['scandal','Scandal'],['gaffe','Gaffe'],['flipflop','Flip-flop'],['callout','Opponent ad'],['profile','\u201cToo perfect\u201d']];
+function ffView(){return `<div class="ffw" data-ff="close"><div class="ffp"><h2>Test shortcuts</h2><p class="mute" style="margin:0">For testing only. Comes out before the App Store build.</p>
+<h3>Start</h3><div class="g"><button data-ff="quick">Quick start as Peter (D)</button><button data-ff="quickr">Quick start (R)</button><button data-ff="reset">Back to splash</button></div>
+<h3>Jump in this race</h3><div class="g">${[2,5,9,13,16].map(w=>`<button data-ff="wk" data-v="${w}">Week ${w}</button>`).join('')}<button data-ff="night">Election night</button><button data-ff="debate">Debate now</button></div>
+<h3>Jump to race</h3><div class="g"><button data-ff="race" data-v="council">City council</button><button data-ff="race" data-v="mayor">Mayor</button><button data-ff="race" data-v="house">State house</button><button data-ff="race" data-v="congress">Congress</button><button data-ff="platform">Take office (platform)</button><button data-ff="prim">Primary night</button></div>
+<h3>Show a card now</h3><div class="g">${FFCARDS.map(([k,n])=>`<button data-ff="card" data-v="${k}">${n}</button>`).join('')}</div>
+<h3>Boost</h3><div class="g"><button data-ff="cash">+$10,000</button><button data-ff="en">Full energy</button><button data-ff="fam">Full family</button><button data-ff="lead">Big poll lead</button><button data-ff="trail">Way behind</button></div>
+<div style="margin-top:12px"><button class="sec" data-ff="close" style="width:100%">Close</button></div></div></div>`}
+function ffGo(g){const b=document.createElement('button');b.dataset.go=g;b.hidden=true;document.body.appendChild(b);b.click();b.remove()}
+function ffQuick(party){S={...fresh(),phase:'setup',name:'Peter',gen:S.gen||'m',snd:S.snd,party,bg:'biz',tips:{},b:{...PRESET[party]},bp:party,step:2};ffGo('start');ffGo('go')}
+function ffNeed(){if(['splash','setup'].includes(S.phase)||!S.m)ffQuick('D')}
+function ffAct(g,v){const o=$('#ffo');
+ if(g==='open'){o.innerHTML=ffView();return}
+ o.innerHTML='';if(g==='close')return;
+ if(g==='quick')return ffQuick('D');if(g==='quickr')return ffQuick('R');
+ if(g==='reset'){S={...fresh(),snd:S.snd};save();render();return}
+ ffNeed();S.month=S.month||{start:{...S.m},big:null,best:null,worst:null};
+ if(g==='wk'){S.week=+v;S.picks=[];S.queue=[];S.phase='plan';S.lastPoll=S.lastPoll??share();S.lastPollWk=S.week-1}
+ if(g==='night'){S.week=WEEKS+1;S.phase='night'}
+ if(g==='debate'){S.deb=newDebate();S.phase='debate'}
+ if(g==='race'){if(v==='council'){const n=S.name,p=S.party;ffQuick(p);return}S.next=v;S.pmgr=S.pmgr||S.mgr||'straight';startRace2();S.phase='plan'}
+ if(g==='card'){if(v==='sick'||v==='lep'){const x=v==='lep'?ILLS.find(i=>i.k==='lep'):ILLS[Math.random()*(ILLS.length-1)|0];S.sick={...x,left:x.w-1};v='sick'}
+  if(v==='donor'){S.dn=Object.keys(DONORS).find(k=>DONORS[k].amt[S.office]>0)||Object.keys(DONORS)[0];S.rel[S.dn]=S.rel[S.dn]||3}
+  if(v==='callout'){S.co={k:'a2',w:S.week}}
+  if(v==='rec'){if(!S.record||!S.record.length)S.record=[{k:'jobs',st:'a',res:'fail'}];v='rec:'+S.record[0].k}
+  S.queue=[v,...(S.phase==='card'?S.queue:[])];S.phase='card'}
+ if(g==='platform'){S.office=S.office==='council'?'house':S.office;S.phase='platform';S.plat={}}
+ if(g==='prim'){if(!RC().primary){S.next='house';S.pmgr=S.pmgr||'straight';startRace2()}S.week=8;S.picks=[];S.queue=[];S.primDone=false;S.phase='plan';S.flash='Run this week to reach primary night.'}
+ if(g==='cash')apply({funds:10000});if(g==='en')apply({en:100});if(g==='fam')apply({fam:100});
+ if(g==='lead')apply({D:15,R:15,I:15,opp:-15});if(g==='trail')apply({D:-15,R:-15,I:-15,opp:15});
+ save();render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ff]');if(!b)return;if(b.classList.contains('ffw')&&e.target!==b)return;e.stopPropagation();ffAct(b.dataset.ff,b.dataset.v)},true);
+
+const MUS={theme:'music/01_main_theme.mp3',camp:'music/02_campaign_loop.mp3',tense:'music/03_tension_loop.mp3',win:'music/04_victory_sting.mp3',lose:'music/05_defeat_sting.mp3'};
+let MX=null,MB={},MCUR=null,MWANT=null,MSTING=false;
+function musOn(){try{return localStorage.getItem('wtwh-mus')!=='0'}catch(e){return true}}
+function musFor(){const p=S.phase;return ['debate','debres','night'].includes(p)?'tense':['splash','setup','intro','climb','mgr','end','platform','term'].includes(p)?'theme':'camp'}
+function mctx(){if(!MX){try{MX=new (window.AudioContext||window.webkitAudioContext)();MX.out=MX.createGain();MX.out.gain.value=.45;MX.out.connect(MX.destination)}catch(e){MX=null}}return MX}
+function mload(k){if(MB[k])return MB[k];return MB[k]=fetch(MUS[k]).then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>mctx().decodeAudioData(a,ok,no))).then(b=>{const d=b.getChannelData(0);let i=0,j=d.length-1;while(i<d.length&&Math.abs(d[i])<.0015)i++;while(j>i&&Math.abs(d[j])<.0015)j--;b._s=i/b.sampleRate;b._e=(j+1)/b.sampleRate;return b}).catch(e=>{delete MB[k];throw e})}
+function mstop(f=1){if(!MCUR)return;const c=MCUR;MCUR=null;try{const t=MX.currentTime;c.g.gain.cancelScheduledValues(t);c.g.gain.setValueAtTime(c.g.gain.value,t);c.g.gain.linearRampToValueAtTime(0,t+f);c.src.stop(t+f+.05)}catch(e){}}
+function mplay(k,loop,onend){const x=mctx();if(!x)return;mload(k).then(b=>{if(loop&&(MWANT!==k||MSTING||!musOn()))return;const src=x.createBufferSource(),g=x.createGain();src.buffer=b;if(loop){src.loop=true;src.loopStart=b._s;src.loopEnd=b._e}g.gain.value=0;src.connect(g);g.connect(x.out);const t=x.currentTime;g.gain.linearRampToValueAtTime(1,t+(loop?1.2:.05));src.start(t,b._s);if(onend)src.onended=onend;if(loop)MCUR={k,src,g};}).catch(()=>{})}
+function music(k){MWANT=k;if(!MX||MSTING)return;if(!musOn()){mstop(.4);return}if(MCUR&&MCUR.k===k)return;mstop(1);if(k)mplay(k,true)}
+function sting(win){if(!MX||!musOn())return;MSTING=true;mstop(.4);mplay(win?'win':'lose',false,()=>{MSTING=false;MCUR=null;music(musFor())});setTimeout(()=>{if(MSTING){MSTING=false;music(musFor())}},12000)}
+document.addEventListener('pointerdown',()=>{if(!musOn())return;const x=mctx();if(!x)return;if(x.state==='suspended')x.resume();if(!MCUR&&!MSTING)music(musFor())},true);
+window.__S=()=>S;window.__mus=()=>({k:MCUR&&MCUR.k,st:MX&&MX.state,sting:MSTING,ph:S.phase,on:musOn(),loaded:Object.keys(MB)});
+document.addEventListener('visibilitychange',()=>{if(!MX)return;document.hidden?MX.suspend():MX.resume()});
+
+const REG={sub:{n:'Portland suburbs',ic:'region-portland',w:.45,b:'D',d:'The most voters. Leans Democrat.'},valley:{n:'Mid-Valley',ic:'region-valley',w:.35,b:'I',d:'Salem and farm towns. The swing region.'},central:{n:'Central Oregon',ic:'region-central',w:.2,b:'R',d:'Bend and ranch country. Leans Republican.'}};
+const ENDS=[{n:'the Oregon teachers union',fx:{D:2,I:1}},{n:'the state firefighters association',fx:{I:2,R:1,D:1}},{n:'the Farm Bureau',fx:{R:2,I:1}},{n:'a popular former governor',fx:{party:2,rec:2}},{n:'the building trades council',fx:{D:1,I:1,R:1}},{n:'the Oregon Ledger editorial board',fx:{I:2,press:2}}];
+const RIV={gloria:{n:'Gloria Vance',ic:'char-rival-gloria',t:'the establishment favorite'},tanner:{n:'Tanner Price',ic:'char-rival-tanner',t:'the startup founder'},walt:{n:'Walt Romero',ic:'char-rival-walt',t:'the union man'},renee:{n:'Renee Okafor',ic:'char-rival-renee',t:'the activist'}};
+const POL={
+ housing:{n:'Housing',ic:'policy-housing',a:{n:'Build more, faster',d:'Rezone for apartments near transit and cut permit times.',fx:{I:3,D:1,R:-1},rel:{magoo:10,bev:10},win:'Permits doubled and rents leveled off for the first time in a decade.',fail:'Neighbors sued, the rezoning stalled, and rents kept climbing.'},b:{n:'Protect neighborhoods',d:'Slow growth and keep single-family zoning.',fx:{R:2,I:1,D:-2},rel:{magoo:-5},win:'Longtime residents threw you a block party.',fail:'Rents jumped 18% and young families moved out of town.'}},
+ roads:{n:'Roads and transit',ic:'policy-roads',a:{n:'Fix-it-first road bond',d:'Borrow to repave and fix bridges before anything new.',fx:{I:2,R:1},rel:{magoo:8},win:'Two hundred blocks repaved on time and under budget.',fail:'The bond money ran out halfway, and the potholes are famous again.'},b:{n:'Bus and bike lanes',d:'Shift road money to frequent buses and protected bike lanes.',fx:{D:3,R:-3},rel:{bev:10,magoo:-10},win:'Bus ridership is up 30% and commutes got shorter.',fail:'The bike lanes sit empty and drivers are furious about the lost lanes.'}},
+ schools:{n:'Schools',ic:'policy-schools',a:{n:'Raise teacher pay',d:'A pay bump to stop teachers leaving for other districts.',fx:{D:3,I:1,R:-1},rel:{},win:'Teacher turnover fell by half.',fail:'The raise came with a tax increase nobody had warned about.'},b:{n:'School choice pilot',d:'Let families move their school funding to other schools.',fx:{R:3,D:-3},rel:{magoo:5},win:'Waitlists are long and parents love it.',fail:'Two of the pilot schools closed mid-year and families scrambled.'}},
+ safety:{n:'Public safety',ic:'policy-safety',a:{n:'Hire more police',d:'Fill every open officer position and add a downtown patrol.',fx:{R:3,I:1,D:-2},rel:{},win:'Response times dropped and downtown businesses are back.',fail:'Overtime blew the budget and complaints against officers rose.'},b:{n:'Mental health responders',d:'Send counselors, not officers, to mental health calls.',fx:{D:3,I:1,R:-2},rel:{bev:5},win:'Police calls fell and nobody got hurt on a crisis call.',fail:'A responder team was overwhelmed on a violent call, and it made the news.'}},
+ jobs:{n:'Jobs',ic:'policy-jobs',a:{n:'Tax breaks to land a chip plant',d:'Offer a big tax deal to bring a factory and its jobs.',fx:{R:2,I:2,D:-1},rel:{magoo:10,bev:10},win:'The plant broke ground and hired 1,200 people.',fail:'The company took the deal, then built in Arizona anyway.'},b:{n:'Union apprenticeships',d:'Pay for trade training with the building unions.',fx:{D:2,I:1},rel:{},win:'Four hundred new electricians and plumbers graduated.',fail:'Half the slots went unfilled and the money sat in an account.'}},
+ environment:{n:'Environment',ic:'policy-environment',a:{n:'Wildfire-ready forests',d:'Thin overgrown forests and clear brush near towns.',fx:{R:2,I:2},rel:{hollis:15},win:'A big fire stopped at the thinned line, and a town was saved.',fail:'Crews thinned the wrong areas and the logging company got the profit.'},b:{n:'Climate action plan',d:'Electric buses, solar on city buildings and a carbon target.',fx:{D:3,R:-3},rel:{bev:15,hollis:-15},win:'Energy bills for city buildings fell by a third.',fail:'The plan cost twice the estimate and missed its first target.'}}};
+const pickBase=p=>p.split(':')[0];
+function regPanel(){if(!RC().fed||!S.reg)return '';return `<div class="vp"><b>District map</b> <span class="mute">Reach in each region. Field offices keep it up while you\u2019re elsewhere.</span><div class="regs">${Object.entries(REG).map(([k,r])=>`<div class="reg">${img(r.ic,'ic')}<b>${r.n}</b><small>${r.d}</small><div class="bar"><u style="width:${Math.round(S.reg[k])}%"></u></div><small>Reach ${Math.round(S.reg[k])}%${S.fo[k]?' \u00b7 \u2605 field office':''}</small></div>`).join('')}</div></div>`}
+function regChooser(){const a=ACT.find(x=>x.id===S.rsel);if(!a)return '';const taken=S.picks.filter(p=>p.startsWith('office:')).map(p=>p.split(':')[1]);
+ return `<div class="adbw" role="dialog" aria-label="Choose a region"><div class="adb"><b>${a.id==='swing'?'Where are you going?':'Where should the office go?'}</b><p class="mute" style="margin:4px 0 8px">${a.id==='swing'?'A full day of stops in one region. Raises your reach there.':'Costs '+money(4000)+' to open and '+money(500)+' a week. Adds reach in that region every week.'}</p>${Object.entries(REG).map(([k,r])=>`<button class="mopt" data-reg="${k}" ${a.id==='office'&&(S.fo[k]||taken.includes(k))?'disabled':''}>${img(r.ic)}<span><b>${r.n}</b><small>Reach ${Math.round(S.reg[k])}%${S.fo[k]?' \u00b7 office already open':''}</small><small>${r.d}</small></span></button>`).join('')}<button class="sec" data-go="cancelreg" style="margin-top:8px">Cancel</button></div></div>`}
+function fedStart(){S.reg={sub:22,valley:34,central:18};S.fo={};S.ends=[];S.rv={};S.pend=[];const ks=Object.keys(RIV).sort(()=>Math.random()-.5).slice(0,3);S.rivals=ks;S.recq=(S.record||[]).map((r,i)=>({w:[3,7,12][i]||14,k:r.k}))}
+function fedWeek(note){
+ let fc=0;for(const k in REG){S.reg[k]=cl(S.reg[k]-1.2+(S.fo[k]?2.5+Math.min(S.m.vol,40)*.05:0),0,100);if(S.fo[k])fc+=500}
+ if(fc){apply({funds:-fc});note('act-fieldoffice','Field offices',`${Object.keys(S.fo).length} office${Object.keys(S.fo).length>1?'s':''} kept knocking doors and making calls without you.`,{funds:-fc},1)}
+ for(const k in (S.rv||{}))if(S.rv[k].st==='attack'){apply({party:-.6,I:-.3});note(RIV[k].ic,`${RIV[k].n} keeps swinging`,`${RIV[k].n} is still telling anyone who\u2019ll listen that you bought the primary.`,{party:-.6,I:-.3},0)}}
+function rivalCard(k){const r=RIV[k],st=(S.rv[k]||{}).st;
+ if(st==='endorse')return {id:'rival:'+k,tag:'Primary',art:r.ic,h:`${r.n} is on board`,p:`${r.n}, ${r.t}, calls to concede and offers to campaign with you.`,c:[{t:'Campaign together this week',s:'Their voters follow them',fx:{party:3,I:1,rec:2,en:-6}},{t:'Thank them and keep your distance',s:'Polite, a little cold',fx:{party:1,integ:1}}]};
+ if(st==='attack')return {id:'rival:'+k,tag:'Primary',art:r.ic,h:`${r.n} won\u2019t let it go`,p:`${r.n}, ${r.t}, refuses to concede and tells reporters you bought the primary.`,c:[{t:'Meet for coffee and make peace',s:'Might work, might not',fx:{en:-4},risk:1},{t:'Hit back in public',s:'Your base cheers, the party winces',fx:{party:-2,press:-1,R:0,cred:1}},{t:'Ignore it',s:'They keep going',fx:{en:1}}]};
+ return {id:'rival:'+k,tag:'Primary',art:r.ic,h:`${r.n} is sulking`,p:`${r.n}, ${r.t}, won\u2019t return your calls. Their supporters are talking about staying home.`,c:[{t:'Ask for their endorsement in person',s:'Costs a day, decent odds',fx:{en:-5},risk:1},{t:'Offer them a job in your office',s:'Guaranteed, but it looks like a deal',fx:{integ:-5,party:3}},{t:'Let it go',s:'Some of their voters stay home',fx:{party:-1.5}}]}}
+function recCard(k){const x=(S.record||[]).find(r=>r.k===k);if(!x)return GAFFE;const P=POL[k],st=P[x.st];
+ if(x.res==='win')return {id:'rec:'+k,tag:'Your record',art:P.ic,h:`Your ${P.n.toLowerCase()} record`,p:`Back home, people remember: ${st.win}`,c:[{t:'Put it in your ads',s:'Costs money, reaches everyone',fx:{rec:2,app:2,funds:-2500}},{t:'Bring it up at every stop',s:'Cheaper, slower',fx:{I:2,en:-4}}]};
+ if(x.res==='mixed')return {id:'rec:'+k,tag:'Your record',art:P.ic,h:`Mixed reviews on ${P.n.toLowerCase()}`,p:`A Ledger reporter asks about your ${st.n.toLowerCase()} plan. Some of it worked. ${st.fail.split('.')[0]}, at least for a while.`,c:[{t:'Own the mixed results',s:'Honest',fx:{integ:3,cred:1,I:1}},{t:'Call it a total success',s:'Easy to fact-check',fx:{integ:-5,cred:-2,party:1}}]};
+ return {id:'rec:'+k,tag:'Attack ad',art:P.ic,h:`${RC().os} goes after your record`,p:`A new ad from ${RC().os}: \u201c${st.fail}\u201d It\u2019s running in every market.`,c:[{t:'Take responsibility',s:'Hurts now, builds trust',fx:{integ:4,I:-1,cred:1}},{t:'Blame the other side of the aisle',s:'Your base buys it',fx:{integ:-3,party:1,I:-1}},{t:'Change the subject',s:'The ad keeps running',fx:{cred:-2,app:-1}}]}}
+function platformView(){const n=Object.keys(S.plat||{}).length;
+ return `<section class="panel setup"><h2>Take office: your platform</h2><p class="mute">You won. Pick three policies to push during your two-year term, and how you\u2019ll do each one. Every choice wins some voters and loses others, and what happens next becomes the record you run on for Congress.</p>
+ ${Object.entries(POL).map(([k,P])=>`<div class="pol${S.plat&&S.plat[k]?' on':''}"><div class="polh">${img(P.ic,'ic')}<b>${P.n}</b>${S.plat&&S.plat[k]?`<button class="chip" data-plat="${k}" data-v="">Remove \u00d7</button>`:''}</div><div class="polo">${['a','b'].map(v=>{const o=P[v],on=S.plat&&S.plat[k]===v;return `<button class="opt" data-plat="${k}" data-v="${v}" aria-pressed="${on}" ${!on&&n>=3&&!(S.plat&&S.plat[k])?'disabled':''}><b>${o.n}</b><small>${o.d}</small><span class="arr">${arrows(o.fx)}</span></button>`}).join('')}</div></div>`).join('')}
+ <button class="big" data-go="term" ${n===3?'':'disabled'} style="margin-top:10px">${n===3?'Serve your term':`Pick ${3-n} more`}</button></section>`}
+function runTerm(){const pr=.52+.05*(sk('mgmt')-2)+.04*(sk('lead')-2)+(S.m.press-50)/400;S.record=[];
+ for(const [k,v] of Object.entries(S.plat)){const st=POL[k][v],r=Math.random(),res=r<pr?'win':r<pr+.22?'mixed':'fail';S.record.push({k,st:v,res});
+  const m=res==='win'?1.4:res==='mixed'?.7:-.6;const fx={};for(const b in st.fx)fx[b]=st.fx[b]*(st.fx[b]>0?m:1);apply(fx);apply({rec:res==='win'?4:1,cred:res==='win'?3:res==='fail'?-3:0});
+  for(const d in st.rel)S.rel[d]=cl((S.rel[d]??50)+st.rel[d],0,100)}
+ S.phase='term'}
+function termView(){const g=S.record.filter(r=>r.res==='win').length,b=S.record.filter(r=>r.res==='fail').length;
+ const head=g>=2?`${S.name}\u2019s first term: promises kept`:b>=2?`${S.name}\u2019s rocky first term`:`${S.name}\u2019s first term: a mixed report card`;
+ return `<section class="panel rep">${newspaper(head,'card-newspaper',`Two years in, ${S.name} pushed three big changes. ${S.record.map(r=>{const st=POL[r.k][r.st];return `${st.n}: ${r.res==='win'?st.win:r.res==='fail'?st.fail:'Some progress, some trouble.'}`}).join(' ')}`,'A look back at the term','','City Hall, two years on')}
+ <div style="margin-top:10px">${S.record.map(r=>{const P=POL[r.k],st=P[r.st];return `<div class="rc t${r.res==='win'?2:r.res==='fail'?0:1}">${img(P.ic,'ic')}<div><b>${st.n}</b><p>${r.res==='win'?st.win:r.res==='fail'?st.fail:'Some of it worked, some of it didn\u2019t. Expect questions.'}</p></div></div>`}).join('')}</div>
+ <p class="mute">Your record goes with you. Opponents will run ads on what failed, and voters will remember what worked.</p>
+ <button class="big" data-go="tocongress">Run for Congress</button></section>`}
+
+const BADGES={firstwin:['badge-firstwin','First win','You won your first election.'],landslide:['badge-landslide','Landslide','Won with 60% or more.'],comeback:['badge-comeback','Comeback','Won after trailing in the last poll.'],clean:['badge-clean','Clean campaign','Finished with integrity of 85 or higher.'],dirty:['badge-dirty','Mud on your shoes','Finished with integrity of 25 or lower.'],undefeated:['badge-undefeated','Undefeated','Won three races without a loss.'],ironman:['badge-ironman','Iron candidate','Won without ever taking time off.']};
+function earnBadges(){S.badges=S.badges||[];S.cw=(S.cw||0)+(S.result.win?1:0);S.cl=(S.cl||0)+(S.result.win?0:1);const got=[],add=k=>{if(!S.badges.includes(k)){S.badges.push(k);got.push(k)}};const w=S.result.win,y=S.result.you;
+ if(w&&S.cw===1)add('firstwin');if(w&&y>=60)add('landslide');if(w&&(S.lastPoll??50)<50)add('comeback');if(S.m.integ>=85)add('clean');if(S.m.integ<=25)add('dirty');if(w&&S.cw>=3&&!S.cl)add('undefeated');if(w&&!S.rested)add('ironman');S.newBadges=got;S.rested=false}
+const PC={D:'#1f4bd8',R:'#ef233c',I:'#8b3fd9'};
+function oppParty(){const l=(OPPS[S.office]||{}).lean;return l==='X'?(S.party==='R'?'D':'R'):l}
+function render(){
+ WEEKS=WKS[S.office]||16;
+ {const y=PC[S.party]||PC.D,o=PC[oppParty()]||PC.R,rs=document.documentElement.style;rs.setProperty('--you',y);rs.setProperty('--them',o===y?'#7c849e':o)}
+ document.body.classList.toggle('splash',S.phase==='splash');
+ hud();ticker();const M=$('#main');
+ if(S.phase==='splash')M.innerHTML=splashView();
+ if(S.phase==='setup')M.innerHTML=setupView();
+ if(S.phase==='plan')M.innerHTML=S.edit?editView():planView();
+ if(S.phase==='card')M.innerHTML=cardView();
+ if(S.phase==='report')M.innerHTML=reportView();
+ if(S.phase==='night'){M.innerHTML=nightView();runNight()}
+ if(S.phase==='end')M.innerHTML=endView();
+ if(S.phase==='climb')M.innerHTML=climbView();
+ if(S.phase==='mgr')M.innerHTML=mgrView();
+ if(S.phase==='primary')M.innerHTML=primaryView();
+ if(S.phase==='recap')M.innerHTML=recapView();
+ if(S.phase==='intro')M.innerHTML=introView();
+ if(S.phase==='platform')M.innerHTML=platformView();
+ if(S.phase==='term')M.innerHTML=termView();
+ if(S.phase==='debate'){M.innerHTML=debateView();if(!S.deb.last)debStart()}
+ if(S.phase==='debres')M.innerHTML=debResult();
+ bindSwipe();music(musFor());
+ if(S.flash){M.insertAdjacentHTML('afterbegin',`<div class="flash">${S.flash}</div>`);S.flash=''}
+ if(S.pop){const t=S.pop,k=S.popk||'',D=POPDEK[k]||['The race takes a turn','Campaign watchers say the week\u2019s news could shape the weeks ahead.'];S.pop='';S.popk='';
+  const me=CAND[S.gen],os=RC().os,P={scandal:[me,`${S.name} leaves City Hall Tuesday.`],backfire:[RC().oic,`${os} speaks to reporters Monday.`],flipflop:['flipflop',`From ${os}\u2019s new campaign mailer.`],leak:['char-vince','The former aide, photographed last spring.'],callout:[RC().oic,`${os} at a campaign event.`],viral:['card-phone','A still from the clip, shared online.'],debate:['debate-stage','The candidates take the stage Thursday night.']}[k]||[me,`${S.name} on the campaign trail.`];
+  document.querySelector('.pop')?.remove();document.body.insertAdjacentHTML('beforeend',`<div class="pop" role="dialog" aria-label="Breaking news">${newspaper(t,P[0],D[1].replace('The opponent',RC().os).replace('the opponent',RC().os),D[0],'<button class="big" data-go="popok" style="margin-top:12px">OK</button>',P[1])}</div>`)}
+ milestones();
+ document.querySelector('.dosw')?.remove();if(S.dos)document.body.insertAdjacentHTML('beforeend',dosView());
+ document.querySelector('.adbw')?.remove();if(S.phase==='plan'&&S.rsel&&!S.adb&&!S.edit)document.body.insertAdjacentHTML('beforeend',regChooser());if(S.phase==='plan'&&S.adb&&!S.edit)document.body.insertAdjacentHTML('beforeend',`<div class="adbw" role="dialog" aria-label="Build an ad">${adBuilder(S.m.funds-S.picks.reduce((a,p)=>a+pickCost(p),0))}</div>`);
+}
+function paperName(){return S.office==='congress'?'The Oregon Ledger':S.office==='house'?'The Mid-Valley Times':'The Salem Statesman'}
+function newspaper(h,ic,lead,dek,btn,cap){const d=wkDate(Math.min(S.week,WEEKS));const dl=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ return `<article class="np"><div class="mast">${paperName()}</div><div class="dl"><span>${esc(dl)}</span><span>Late edition</span><span>75\u00a2</span></div>
+ <h3 class="hed">${esc(h)}</h3>${dek?`<p class="dek">${esc(dek)}</p>`:''}
+ <div class="cols"><figure>${img(ic||'card-newspaper')}<figcaption>${esc(cap||'Staff photo')}</figcaption></figure><p class="lede"><b>${S.office==='congress'?'PORTLAND':S.office==='house'?'MID-VALLEY':'SALEM'} \u2014</b> ${esc(lead)}</p></div>${btn||''}</article>`}
+const POPDEK={scandal:['Fact-checkers say key claims don\u2019t hold up','The campaign is scrambling to respond, and opponents are already quoting the story.'],
+ backfire:['A claim against the opponent falls apart','The story turned on the campaign that pushed it. Expect it to come up again.'],
+ flipflop:['Opponent seizes on changing positions','The attack mailer puts old quotes beside new ones. Voters say consistency matters.'],
+ leak:['A former aide goes on the record','The interview describes tactics the campaign would rather keep quiet.'],
+ callout:['A new ad targets a public stance','The opponent is spending to make the issue stick through Election Day.'],
+ viral:['A slip turns into a moment','The candidate\u2019s good-humored response is getting shared around town.'],
+ debate:['Instant poll weighs in on debate night','Both campaigns spent the morning spinning the result.']};
+function milestones(){if(!['plan','recap','report','card'].includes(S.phase))return;const m=S.m,L=[['vol25',m.vol>=25,'A volunteer army: 25 strong'],['cash10',m.funds>=10000&&!RC().fed,'Your first $10,000 in the bank'],['rec50',m.rec>=50,'Half the voters know your name'],['poll50',S.phase==='report'&&Math.round(S.lastPoll??0)>50,'You\u2019re leading in the polls!']];
+ for(const [k,ok,t] of L)if(ok&&!S.ms[S.office+k]){S.ms[S.office+k]=1;celebrate(t);break}}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=['#ef233c','#1f4bd8','#ffd84a','#fff','#22b573'];
+ document.body.insertAdjacentHTML('beforeend',`<div class="cf">${Array.from({length:70},()=>`<i style="left:${Math.random()*100}%;background:${c[Math.random()*5|0]};animation-delay:${Math.random()*.8}s;animation-duration:${2+Math.random()*1.4}s"></i>`).join('')}</div>`);setTimeout(()=>document.querySelector('.cf')?.remove(),3800)}
+function celebrate(t){confetti();snd('win');document.body.insertAdjacentHTML('beforeend',`<div class="ms" role="status">${esc(t)}</div>`);setTimeout(()=>document.querySelector('.ms')?.remove(),2600)}
+let AC=null;
+function snd(kind){if(!S.snd)return;try{AC=AC||new AudioContext();const t0=AC.currentTime;
+ const tone=(f,st,d,type='triangle',v=.12,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+d);g.gain.setValueAtTime(Math.min(.5,v*2.2),t0+st);g.gain.exponentialRampToValueAtTime(.001,t0+st+d);o.connect(g).connect(AC.destination);o.start(t0+st);o.stop(t0+st+d+.02)};
+ if(kind==='cash'){tone(1318,0,.08,'square',.06);tone(1760,.09,.18,'square',.06)}
+ if(kind==='good'){tone(523,0,.12);tone(659,.1,.12);tone(784,.2,.22)}
+ if(kind==='bad'){tone(400,0,.45,'sawtooth',.07,90)}
+ if(kind==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3))}
+ if(kind==='stamp'){tone(110,0,.15,'square',.12,55)}}catch(e){}}
+
+function sliders(b,ref){let last='';
+ return BELIEFS.map(x=>{const h=x.g&&x.g!==last?(last=x.g,`<h3 class="grp">${x.g}</h3>`):'';
+  const mv=ref&&ref[x.k]!==b[x.k];
+  return h+`<div class="sl${mv?' moved':''}" id="r-${x.k}"><div class="slh">${img(x.ic)||'<span></span>'}<b>${x.n}</b><output id="o-${x.k}">${b[x.k]}</output></div><input type="range" min="1" max="10" step="1" id="b-${x.k}" data-b="${x.k}" value="${b[x.k]}" aria-label="${x.n}"><div class="sle"><span>${x.lo}</span><span>${x.hi}</span></div>${EX[x.k]?`<details class="ex"><summary>Explain this</summary><p>${EX[x.k][0]}</p><p><b>Near 1:</b> ${EX[x.k][1]}</p><p><b>Near 10:</b> ${EX[x.k][2]}</p><p><b>Comes up in:</b> ${EX[x.k][3]}</p></details>`:''}</div>`}).join('')}
+function beliefsStep(){
+ return tip('beliefs','Start from your party\u2019s usual positions and move what you really believe. Ward 2 rewards candidates near the middle, and changing your mind later costs you.')+
+ `<section class="panel setup"><h2>What you stand for</h2><p class="mute">1 to 10 on each. Your party\u2019s typical stance is filled in.</p>${sliders(S.b)}
+ <button class="big" data-go="start" style="margin-top:16px">File the paperwork</button><button class="sec" data-go="back1">Back</button></section>`}
+function editView(){
+ return tip('edit','You can change a position any time. Small moves look like your views evolving. Big jumps, or moving the same thing twice in a month, get you called a flip-flopper.')+
+ `<section class="panel setup"><h2>Your positions</h2>${sliders(S.nb,S.b)}
+ <div class="cost">${img('flipflop')}<div id="fc">${costText()}</div></div>
+ <button class="big" data-go="commit" style="margin-top:12px">Lock in changes</button><button class="sec" data-go="cancel">Cancel</button></section>`}
+function costText(){const c=flipCost(S.nb);if(!c.moved.length)return 'No changes yet.';
+ return `${c.moved.length} position${c.moved.length>1?'s':''} moved. Cost: about ${c.app.toFixed(1)} approval${c.integ?` and ${c.integ.toFixed(1)} integrity`:''}.${c.moved.length>=2||c.integ?' Expect Pruitt to call you a flip-flopper.':''}`}
+function splashView(){
+ return `<div class="spl" data-go="skip"><div class="studio"><p>Powered by</p><img src="icons/orcritters-logo-v3.webp" alt="The Oregon Critter &amp; Travel Co. logo"><b>The Oregon Critter &amp; Travel Co.</b></div>
+ <div class="title"><h1>Ward to the<br>White House</h1><img class="ai" src="icons/app-icon-lg.webp" alt="Ward to the White House app icon"><button class="go" data-go="play">Start game</button>${saved()?'<button class="sec" data-go="cont" style="max-width:260px;background:#fff3;color:#fff">Continue your campaign</button>':''}
+ <div class="pw"><img src="icons/orcritters-logo-v3.webp" alt="">Powered by The Oregon Critter &amp; Travel Co.</div></div></div>`}
+function portrait(sz){const i=img(CAND[S.gen]);return i?i.replace('<img',`<img style="width:${sz}px;height:${sz}px"`):`<span class="av" style="width:${sz}px;height:${sz}px">${esc((S.name||'?').trim()[0]||'?').toUpperCase()}</span>`}
+function setupView(){
+ if(S.step===2)return beliefsStep();
+ const stv=st=>st?`<span class="stt">${STATS.map(([k,n])=>`<span><em>${n}</em><span class="dots" aria-label="${st[k]} of 4">${[0,1,2,3].map(i=>`<i class="${i<st[k]?'on':''}"></i>`).join('')}</span></span>`).join('')}</span>`:'';
+ const op=(list,sel,key)=>list.map(o=>`<button class="opt" data-set="${key}" data-v="${o.id}" aria-pressed="${sel===o.id}">${key==='bg'?img(BGIC[o.id],'ic'):''}<b>${o.n}</b>${o.d?`<small>${o.d}</small>`:''}${o.minus?`<span class="minus">Minus: ${o.minus}</span>`:''}${key==='bg'?stv(o.st):''}</button>`).join('');
+ const left=10-STATS.reduce((a,[k])=>a+S.cst[k],0);
+ return `<div class="banner">${img('app-icon')}<div><small>Running for</small><b>Salem City Council, Ward 2</b></div></div><section class="panel setup"><div style="display:flex;gap:12px;align-items:center">${portrait(72)}<h2>Build your candidate</h2></div><p class="mute">The Ward 2 seat is open and the filing deadline is Friday.</p>
+ <label class="field" for="cname">Name</label><input id="cname" maxlength="28" placeholder="Pat Morales" value="${esc(S.name)}">
+ <div class="field">Gender</div><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${op(GEN,S.gen,'gen')}</div>
+ <div class="field">Party</div><div class="opts">${op(PARTY,S.party,'party')}</div>
+ <div class="field">Background</div><div class="opts">${op(BG,S.bg,'bg')}</div>
+ ${S.bg==='custom'?`<div class="cus"><b>Spend your points</b> <span class="mute">${left} of 10 left, up to 4 in each</span>${STATS.map(([k,n])=>`<div class="vj"><span><b>${n}</b><small>${{lead:'Recruiting, manager loyalty',mgmt:'Burnout, an extra day at 4',fin:'Fundraising, lower costs',spk:'Town halls, debates, press',grass:'Doors, name recognition'}[k]}</small></span><button data-st="${k}" data-d="-1" aria-label="Less ${n}" ${S.cst[k]?'':'disabled'}>\u2212</button><output>${S.cst[k]}</output><button data-st="${k}" data-d="1" aria-label="More ${n}" ${left&&S.cst[k]<4?'':'disabled'}>+</button></div>`).join('')}</div>`:''}
+ <p class="mute">${img('char-pruitt','ic')}Your opponent: Dale Pruitt, retired hardware store owner. Everyone in town knows him.</p>
+ <button class="big" data-go="beliefs" ${S.bg==='custom'&&left?'disabled':''}>${S.bg==='custom'&&left?`Spend ${left} more point${left>1?'s':''}`:'Next: what you stand for'}</button></section>`;
+}
+
+const pickCost=p=>p.startsWith('ads:')?costOf(p.split(':')[1]):actCost(pickBase(p));
+const pickName=p=>{if(p.startsWith('ads:')){const [,m,g,t]=p.split(':');return `${MEDIA[m].n} ${MSGN[g].toLowerCase()} ad`}if(/^(swing|office):/.test(p)){const [i,r]=p.split(':');return (i==='swing'?'Swing: ':'Field office: ')+REG[r].n}return ACT.find(x=>x.id===p).n};
+const baseH=()=>Math.max(0,(BG.find(x=>x.id===S.bg)||{blk:10}).blk+(sk('mgmt')>=4?1:0)-S.hdebt-(S.forced?6:0));
+const usedH=()=>S.picks.reduce((a,p)=>a+ACT.find(x=>x.id===p.split(':')[0]).h,0);
+function hoursLeft(){return baseH()+LATE-usedH()}
+const enCost=()=>S.picks.reduce((a,p)=>a+ACT.find(x=>x.id===p.split(':')[0]).e,0)+Math.max(0,usedH()-baseH())*8;
+const dlab=h=>h===1?'\u00bd day':h/2+(h===2?' day':' days');
+const costOf=med=>Math.round(MEDIA[med].cost*(ADK[S.office]||1));
+const actCost=id=>id==='oppo'&&S.mgr==='fixer'?0:(ACT.find(x=>x.id===id).cost||0);
+function rangeText(a){const e=a.e>0?` \u00b7 \u2212${a.e} energy`:'';if(a.id==='rest')return '+20 energy, family time';if(a.id==='swing')return 'Pick a region. Big reach gain there'+e;if(a.id==='office')return `${money(4000)} + ${money(500)}/week. Reach grows on its own`+e;if(a.id==='trip')return `${money(6000)}\u2013${money(20000).slice(1)}. Home voters notice you\u2019re gone`+e;if(a.id==='cable')return '2\u20135 name rec, fires up your party, turns off the other side'+e;if(a.id==='poll')return `$600. A fresh read on the race`+e;if(a.id==='prep')return (S.prep?'Ready for your next debate':'More time per answer in your next debate')+e;if(a.id==='oppo')return `${S.mgr==='fixer'?'Free with Vince':'$1,500'}. Dig up a hot button`+e;if(a.id==='ads')return 'Mailers, radio or TV'+e;if(a.id==='attack')return 'Pick a fight with '+esc(RC().os)+e;if(a.id==='attack')return 'Pick a fight with '+esc(RC().os);
+ return a.r.map(([lo,hi,k])=>{if(S.mgr==='nerd'){const d=(hi-lo)*.25;lo+=d;hi-=d}if(k==='funds'&&(a.id==='call'||a.id==='fund')){const f=FUNDK[S.office]||1;lo*=f;hi*=f}return k==='funds'?`$${Math.round(lo)}\u2013${money(hi).slice(1)}`:`${Math.round(lo)}\u2013${Math.round(hi)} ${FXN[k]}`}).join(' \u00b7 ')+(a.cost?` \u00b7 costs ${money(a.cost)}`:'')+e}
+function adBuilder(cash){const b=S.adb,seg=(k,o)=>`<div class="seg">${o.map(([v,n])=>`<button data-adb="${k}" data-v="${v}" aria-pressed="${b[k]===v}">${n}</button>`).join('')}</div>`,M=MEDIA[b.med];
+ const os=RC().os,mn={mail:'A mailer',radio:'A radio spot',tv:'A TV ad'}[b.med],ms={pos:'about you and your plans',contrast:`comparing your record with ${os}\u2019s`,attack:`going after ${os}`}[b.msg],au={base:'sent to your own supporters',swing:'aimed at undecided swing voters',their:`aimed at ${os}\u2019s own supporters`}[b.tgt];
+ const what={base:{pos:'Fires up your base. Changes few minds.',contrast:'Gives your base talking points.',attack:'Your base loves it. Barely moves anyone else.'},swing:{pos:'Can win over the middle, a lot or a little.',contrast:'A balanced pitch to the middle.',attack:`Hurts ${os} with the middle, but swing voters dislike negativity.`},their:{pos:`Slowly wins some of ${os}\u2019s voters. Your base may grumble.`,contrast:`Plants doubts among ${os}\u2019s voters.`,attack:`Keeps ${os}\u2019s voters home. They\u2019ll like you less.`}}[b.tgt][b.msg];
+ return `<div class="adb"><b>Build an ad</b><div class="adl">How you reach them</div>${seg('med',[['mail','Mailers '+money(costOf('mail'))],['radio','Radio '+money(costOf('radio'))],['tv','TV '+money(costOf('tv'))]])}<div class="adl">What it says</div>${seg('msg',[['pos','Positive'],['contrast','Contrast'],['attack','Attack']])}<div class="adl">Who sees it</div>${seg('tgt',[['base','Your base'],['swing','Swing voters'],['their','Their base']])}
+ <p class="ads"><b>${mn} ${ms}, ${au}.</b> ${what}${b.msg==='attack'?' Costs integrity, and '+os+' may answer.':''}${b.med==='tv'&&S.office==='council'?' TV is mostly wasted on a council race.':''}</p>
+ <button class="big" data-go="addad" ${costOf(b.med)>cash?'disabled':''}>Add ad (${money(costOf(b.med))}, \u00bd day)</button><button class="sec" data-go="cancelad">Cancel</button></div>`}
+function volPanel(){const tot=Math.floor(S.m.vol),as=vaTot();
+ if(!tot)return `<div class="vp"><b>Your volunteers</b><p class="mute" style="margin:4px 0">No volunteers yet. Recruit some.</p></div>`;
+ return `<div class="vp"><b>Assign your volunteers</b> <span class="mute">${as} of ${tot} working${as<tot?`, ${tot-as} idle`:''}</span>${JOBS.map(j=>`<div class="vj"><span><b>${j.n}</b><small>${j.d}</small></span><button data-va="${j.k}" data-d="-1" aria-label="Fewer on ${j.n}" ${S.va[j.k]?'':'disabled'}>\u2212</button><output>${S.va[j.k]}</output><button data-va="${j.k}" data-d="1" aria-label="More on ${j.n}" ${as<tot?'':'disabled'}>+</button></div>`).join('')}<button class="sec" data-go="autova">Spread them evenly</button>${S.vs>=2?'<p class="mute" style="margin:6px 0 0">Your team is getting tired. Give some of them the week off.</p>':''}</div>`}
+function planView(){
+ vaFix();const left=hoursLeft(),cash=S.m.funds-S.picks.reduce((a,p)=>a+pickCost(p),0);
+ const dis=a=>a.h>left||(a.id==='office'&&(cash<4000||Object.keys(REG).every(k=>S.fo&&S.fo[k]||S.picks.includes('office:'+k))))||(a.id==='trip'&&S.picks.includes('trip'))||(['attack','oppo','fund','prep','poll'].includes(a.id)&&S.picks.includes(a.id))||(a.id==='prep'&&S.prep)||(a.id==='ads'&&cash<costOf('mail'))||(actCost(a.id)>cash)||(a.id==='oppo'&&!hiddenHot().length),bh=baseH(),ec=enCost();
+ return tip('plan','Each week is 14 half-days. A normal week is about 5 days of campaigning. You can work nights and weekends for up to 2 more days, but it drains your energy and your family. Results vary with weather, holidays, momentum and how tired you are.')+
+ `<section class="panel"><h2 style="font-size:24px">Plan week ${S.week}</h2>
+ <div class="pips">${Array.from({length:bh+LATE},(_,i)=>`<i class="${i>=bh?'late':''}${i<usedH()?' on':''}"></i>`).join('')}</div>
+ <p class="mute" style="margin:0">${Math.max(0,bh-usedH())/2} of ${bh/2} workdays left, plus ${Math.min(LATE,bh+LATE-usedH())/2} days of nights and weekends${S.hdebt?` \u00b7 ${S.hdebt/2} day${S.hdebt>2?'s':''} lost to ${S.sickWk===S.week&&S.sick?S.sick.n:S.mhWk===S.week?'treatment':S.sickWk===S.week?'being sick':'a donor lunch'}`:''}${S.forced?' \u00b7 Too exhausted for a full week':''}${bh<10?' \u00b7 Your day job takes the rest':''}${S.mgr?` \u00b7 ${MGRS[S.mgr].n} (${MGRS[S.mgr].t}), loyalty ${Math.max(0,S.loy)}%`:''}</p>
+ <p class="enw">Energy this week: <b>\u2212${Math.max(0,ec)}</b>${ec<0?` (rest +${-ec})`:''} \u00b7 now ${Math.round(S.m.en)}${S.m.en-ec<25?' \u00b7 <b>You\u2019ll be running on fumes</b>':''}</p>
+
+ ${regPanel()}<div class="acts">${ACT.filter(a=>!a.lv||a.lv===(RC().fed?'fed':'loc')).map(a=>`<button class="act" data-act="${a.id}" ${dis(a)?'disabled':''}><em>${dlab(a.h)}</em>${img(AICON[a.id],'ic')}<b>${a.n}</b><small>${rangeText(a)}</small></button>`).join('')}</div>
+ ${S.picks.length?'<button class="sec" data-go="clearplan" style="margin:0 0 8px">Clear plan</button>':''}<div class="chosen">${S.picks.map((p,i)=>`<button class="chip" data-rm="${i}" aria-label="Remove ${pickName(p)}">${pickName(p)} \u00d7</button>`).join('')||'<span class="mute">Tap actions to fill your week.</span>'}</div>
+ ${volPanel()}
+ <button class="big" data-go="week" style="margin-top:14px" ${S.picks.length?'':'disabled'}>Run the week</button><button class="sec" data-go="edit">Your positions${S.flips?` \u00b7 ${S.flips} change${S.flips>1?'s':''} so far`:''}</button></section>`;
+}
+function recapView(){
+ return `<section class="panel rep"><div style="text-align:center;margin:4px 0 10px"><span class="stamp">Week ${S.week} on the trail</span></div>${S.recap.map(r=>`<div class="rc t${r.tr}">${img(r.ic,'ic')||'<span class="ph"></span>'}<div><b>${esc(T(r.t))}</b><p>${esc(T(r.line))}</p><small>${esc(r.fx)}</small></div></div>`).join('')||'<p class="mute">A quiet week.</p>'}
+ <button class="big" data-go="cards" style="margin-top:12px">Deal this week\u2019s cards</button>${undoBtn('Undo and change my plan')}</section>`}
+function introView(){const r=RC();
+ return `<section class="panel intro">${img(r.ic,'big2')}<span class="mute">Now running for</span><h2>${esc(r.title)}</h2>
+ <div class="vs">${portrait(64)}<b>${esc(S.name)}</b><span class="mute">vs.</span><b>${esc(r.opp)}</b>${img(r.oic)}</div>
+ <p class="mute">Election Day: ${fmtD(new Date(wkDate(WEEKS).getTime()+8*864e5),1)}${r.primary?'. Primary in week 8.':''}</p>
+ <button class="big" data-go="go">Let\u2019s go</button>${S.preStart?'<button class="sec" data-go="unstart" style="margin-top:8px;width:100%">Go back and change my candidate</button>':''}</section>`}
+
+function cardView(){
+ const c=byId(S.queue[0]),vis=visible(c),two=vis.length===2,sug=suggest(c,vis),M2=S.mgr&&MGRS[S.mgr];
+ return tip('card','Each choice moves your meters. The honest answer usually costs you something today.')+
+ `<section class="panel ev" id="ev"><span class="tag">${c.tag}</span><div class="art" style="margin-top:10px">${(/^(char|policy)-/.test(c.art||'')?img(c.art):'')||(WHO[c.id]==='char-pruitt'?img(RC().oic):img(WHO[c.id]))||img(CICON[c.art])||img(c.art)||ART[c.art]||''}</div>
+ <h2>${T(c.h)}</h2><p>${T(c.p)}</p><div class="choices">${vis.map(([o,i])=>`<button class="choice${i===sug?' sug':''}" data-pick="${i}">${i===sug?`<span class="st">${M2.n} suggests</span>`:''}${T(o.t)}${o.s?`<small>${T(o.s)}</small>`:''}${S.mgr==='nerd'?`<small class="fx">${fxText(allFx(o))}${o.risk?' \u00b7 might backfire':''}</small>`:`<span class="arr">${arrows(allFx(o))}${o.risk?'<i class="b">Risky</i>':''}${o.pos?'<i class="b">Ad against you later</i>':''}</span>`}</button>`).join('')}</div></section>
+ ${S.lastPick&&S.undo&&!S.undoUsed?`<div style="margin-top:8px">${undoBtn('Undo last choice')}</div>`:''}
+ ${two?`<div class="hint"><span>\u2190 swipe: ${T(vis[0][0].t).slice(0,22)}</span><span>${T(vis[1][0].t).slice(0,22)} \u2192</span></div>`:''}`;
+}
+
+function reportView(){
+ const r=S.month,m=S.m,d=k=>{const v=Math.round(m[k]-r.start[k]);return `<b class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${k==='funds'?money(v).replace('$-','-$'):v}</b>`};
+ const you=share(),them=100-you;
+ return tip('report','Monthly check-in. Watch the poll. Pruitt gets a little stronger every week whether you like it or not.')+
+ `<section class="panel rep"><span class="mute">Month ${S.week/4|0} report</span>
+ ${newspaper(r.head,CAND[S.gen],`A month into the race, ${S.name} and ${RC().os} are each looking for an edge. Here is how the campaign stands.`,'','',`${S.name} greets voters this week.`)}
+ <div class="deltas"><div><span class="mute">Approval</span>${d('app')}</div><div><span class="mute">Integrity</span>${d('integ')}</div><div><span class="mute">Funds</span>${d('funds')}</div><div><span class="mute">Name rec</span>${d('rec')}</div><div><span class="mute">Volunteers</span>${d('vol')}</div><div><span class="mute">Pruitt</span>${d('opp')}</div></div>
+ ${r.best?`<div class="best"><b>Best moment:</b> ${esc(T(r.best))}</div>`:''}${r.worst?`<div class="best"><b>Worst moment:</b> ${esc(T(r.worst))}</div>`:''}
+ <div class="poll"><b>Latest ${esc(RC().short)} poll</b>
+ <div class="row you"><span>${esc(S.name)}</span><div class="b"><u style="width:${S.lastPoll??you}%"></u></div><span>${Math.round(S.lastPoll??you)}%</span></div>
+ <div class="row them"><span>${esc(RC().os)}</span><div class="b"><u style="width:${100-(S.lastPoll??you)}%"></u></div><span>${Math.round(100-(S.lastPoll??you))}%</span></div>
+ <p class="mute">Margin of error \u00b13 points</p></div>
+ <button class="big" data-go="next">${S.week>WEEKS?'Election night':'Next month'}</button></section>`;
+}
+
+function nightView(){
+ return `<section class="panel night">${img('night-ballot','ic').replace('class="ic"','style="display:block;width:96px;height:96px;margin:0 auto 4px"')}<span class="mute">Election night</span><h2>${RC().short==='Ward 2'?'Ward 2':esc(RC().short[0].toUpperCase()+RC().short.slice(1))} returns</h2>
+ <div class="row you"><span>${esc(S.name)}</span><div class="b"><u id="yb" style="width:0"></u></div><span id="yp">0%</span></div>
+ <div class="row them"><span>${esc(RC().os)}</span><div class="b"><u id="tb" style="width:0"></u></div><span id="tp">0%</span></div>
+ <div class="prec" id="prec">${Array.from({length:12},()=>'<i></i>').join('')}</div>
+ <p class="mute" id="pr">0 of 12 precincts reporting</p></section>`;
+}
+
+function endView(){
+ const w=S.result.win,y=S.result.you;
+ return `<section class="panel night"><div class="art" style="height:auto;background:none">${w?(img('night-win')||ART.flag):(img('end-concession')||img('night-lose')||ART.boom)}</div>
+ <h2>${w?RC().win+' '+esc(S.name)+'!':S.result.prim?'Out in the primary':esc(RC().os)+' wins'}</h2>
+ ${(S.newBadges||[]).length?`<div class="bdg">${S.newBadges.map(k=>`<div>${img(BADGES[k][0])}<b>${BADGES[k][1]}</b><small>${BADGES[k][2]}</small></div>`).join('')}</div>`:''}
+ <p>${S.result.prim?`You got ${y.toFixed(1)}% of your party\u2019s primary vote.`:w?`You took ${y.toFixed(1)}% of the vote.`:`You finished with ${y.toFixed(1)}%.`} Final integrity: ${Math.round(S.m.integ)}. Money raised and kept: ${money(S.m.funds)}.</p>
+ <p class="mute">${S.office==='congress'?(w?'You\u2019re headed to Washington. That\u2019s as far as the demo goes for now. The governor\u2019s race, the Senate and the presidency come next.':'You could run again in two years with the name recognition you built.'):S.office==='council'?(w?'Two years into your term, a bigger race is calling.':'In the full game, you could run again in two years and keep part of your name recognition.'):(w?'Now you have to govern. Pick a platform, serve your term, and your record decides your shot at Congress.':'In the full game, you could regroup and run again.')}${S.quit?' Your manager quit along the way.':''}</p>
+ ${S.office==='council'&&w?'<button class="big" data-go="climb">Choose your next race</button><button class="sec" data-go="again">Start over</button>':(S.office==='mayor'||S.office==='house')&&w?'<button class="big" data-go="platform">Take office</button><button class="sec" data-go="again">Start over</button>':'<button class="big" data-go="again">Play again</button>'}</section>`;
+}
+
+function draw(n){
+ const deck=CARDS.filter(c=>!c.off).concat(BGCARDS[S.bg]?[BGCARDS[S.bg]]:[]);
+ const pool=deck.filter(c=>!S.seen.includes(c.id));
+ if(pool.length<n)S.seen=[];
+ const p=deck.filter(c=>!S.seen.includes(c.id));
+ const out=[];
+ while(out.length<n&&p.length){const c=p.splice(Math.random()*p.length|0,1)[0];out.push(c.id);S.seen.push(c.id)}
+ return out;
+}
+const byId=id=>id==='sick'?sickCard():id.startsWith('rival:')?rivalCard(id.slice(6)):id.startsWith('rec:')?recCard(id.slice(4)):id.startsWith('echo:')?echoCard(id):id==='debinv'?DEBINV:FAMCARDS.find(c=>c.id===id)||Object.values(BGCARDS).find(c=>c.id===id)||(id==='callout'?calloutCard():id==='attack'?attackCard():id==='donor'?donorCard():({message:MESSAGE,quit:QUIT,leak:LEAK,answer:ANSWER,profile:PROFILE,gaffe:GAFFE,mh:MH,omh:OMH})[id]||FIXCARDS.find(c=>c.id===id)||(id==='flipflop'?FLIP:id==='scandal'?SCANDAL:id==='backfire'?BACKFIRE:id==='attack'?ATTACK:CARDS.find(c=>c.id===id)));
+
+function posFx(o){const [k,dir]=o.pos,v=S.b[k],nm=BNAME[k],fx={};const add=(a)=>{for(const q in a)fx[q]=(fx[q]||0)+a[q]};
+ const ev=RC().even||1;for(const b of ['D','R']){const l=Math.sign(PRESET[b][k]-5.5)||0;if(l)add({[b]:l===dir?3.5:-3*ev})}add({I:-.6*ev});let msg='';
+ if((dir>0&&v<=3)||(dir<0&&v>=8)){add({integ:-6,app:-2});msg=`Voters noticed: that doesn\u2019t match your stated position on ${nm}.`}
+ else if((dir>0&&v>=7)||(dir<0&&v<=4)){add({integ:2});msg=`That matches your platform on ${nm}. Integrity up a little.`}
+ return{fx,msg}}
+const allFx=o=>{const f={...o.fx};if(o.pos){const z=posFx(o).fx;for(const q in z)f[q]=(f[q]||0)+z[q]}return f};
+const ARN={cred:'Credibility',fam:'Family',rel:'Donor relationship',D:'Democrats',R:'Republicans',I:'Independents',press:'Press',integ:'Integrity',en:'Energy',funds:'Money',rec:'Name rec',vol:'Volunteers',opp:'Opponent'};
+const AORD=['D','R','I','cred','press','integ','fam','en','funds','rec','vol','opp','rel'];
+function arrows(fx0){const fx=toB(fx0);return AORD.filter(k=>fx[k]&&Math.abs(fx[k])>=(k==='funds'?100:.5)).map(k=>[k,fx[k]]).map(([k,v])=>`<i class="${(k==='opp'?v<0:v>0)?'g':'b'}">${ARN[k]} ${v>0?'\u25b2':'\u25bc'}</i>`).join('')||'<i class="g">No change</i>'}
+function OPP(){const o=OPPS[S.office];if(o.lean!=='X')return o;const p=S.party==='R'?'D':'R';
+ const top=BELIEFS.filter(x=>x.w===1).map(x=>[x.k,PRESET[p][x.k]]).sort((a,b)=>Math.abs(b[1]-5.5)-Math.abs(a[1]-5.5)).slice(0,3);
+ return {...o,lean:p,party:p==='R'?'Republican':'Democrat',issues:top}}
+const knownHot=()=>OPP().hot.filter(h=>h[2]||S.rev[S.office+h[0]]);
+const hiddenHot=()=>OPP().hot.filter(h=>!(h[2]||S.rev[S.office+h[0]]));
+function dosView(){const o=OPP(),r=RC(),nm=x=>BELIEFS.find(b=>b.k===x).n;
+ return `<div class="dosw" data-go="dosx"><section class="panel" data-stop="1"><div class="dh">${img(r.oic)}<div><h2>${esc(r.opp)}</h2><small class="mute">${esc(o.party)}</small></div></div>
+ <p>${esc(o.bio)}</p><h3 class="grp">Big issues</h3><div class="key"><span><i style="background:var(--them)"></i>${esc(r.os)}</span><span><i style="background:var(--you)"></i>You</span></div>
+ ${o.issues.map(([k,v])=>`<div class="iss"><b>${esc(nm(k))}</b><div class="ln"><u style="left:${(v-1)/9*100}%"></u><s style="left:${(S.b[k]-1)/9*100}%"></s></div><div class="sle"><span>${BELIEFS.find(b=>b.k===k).lo}</span><span>${BELIEFS.find(b=>b.k===k).hi}</span></div></div>`).join('')}
+ <h3 class="grp">Strengths (don\u2019t attack these)</h3><ul class="hb">${o.str.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+ <h3 class="grp">Hot buttons</h3><ul class="hb">${o.hot.map(h=>(h[2]||S.rev[S.office+h[0]])?`<li>${esc(h[1])}</li>`:'<li class="hid">Hidden. Run opposition research to dig it up.</li>').join('')}</ul>
+ <p class="mute">Attacks and attack ads land harder when you hit a known hot button. Going after a strength backfires.</p>
+ <button class="big" data-go="dosx">Close</button></section></div>`}
+function attackCard(){const o=OPPS[S.office],k=knownHot().slice(0,2),pr=OPP().pr;
+ return {id:'attack',tag:'Offense',art:'boom',h:`Go after ${RC().os}`,p:'Your team has a few lines of attack ready. Pick one.',c:[
+  ...k.map(h=>({t:`Hit ${pr} on: ${h[1].charAt(0).toLowerCase()+h[1].slice(1)}`,s:'A real weak spot',fx:{opp:-6,party:2,en:-2}})),
+  {t:'Contrast your records on the issues',s:'Modest hit',fx:{opp:-3,other:1,en:-2}},
+  {t:`Go after ${pr} on: ${OPP().str[0].charAt(0).toLowerCase()+OPP().str[0].slice(1)}`,s:'Looks petty',fx:{opp:1,app:-2,press:-2,party:2}},
+  {t:'Dirty: imply corruption with no proof',s:'No proof',fx:{opp:-8,party:3,integ:-10,press:-3},dirty:1}]}}
+function donorCard(){const d=DONORS[S.dn],amt=d.amt[S.office],r=S.rel[S.dn],issue=BNAME[d.ask].toLowerCase();
+ return {id:'donor',tag:'Big donor',art:HAVE.has(d.ic)?d.ic:'money',h:`${d.n} is on the line`,p:`${d.n}, who ${d.d}, is good for about ${money(amt*(.6+r/250))}. Taking the call means a lunch next week: 2 hours and some energy.${r<35?` ${d.pr} sounds annoyed you didn\u2019t take the last call.`:''}`,c:[
+  {t:'Take the call',s:'2 hours next week',fx:{funds:Math.round(amt*(.6+r/250)),en:-10,rel:10}},
+  {t:`Take it, and promise to look at ${issue} his way`.replace(' his ',d.pr==='She'?' her ':' his '),s:'Strings attached',fx:{funds:Math.round(amt*(.9+r/170)),en:-10,integ:-5,rel:20}},
+  {t:'Decline politely',s:r<=30?`${d.pr} may stop calling`:'',fx:{en:3,rel:-30}}]}}
+function echoCard(id){const j=id.lastIndexOf(':'),k=id.slice(5,j),n=id.slice(j+1),e=(ECHO[k]||[])[+n]||ECHO['tix:0'][0];
+ return {id,tag:e.g?'Callback: good news':'Callback',art:e.g?'night-win':'card-boom',h:e.h,p:e.p,c:e.c.map(x=>({s:'',...x}))}}
+function newDebate(){const o=OPP(),keys=[...new Set([...o.issues.map(x=>x[0]),...BELIEFS.filter(x=>x.w===1).map(x=>x.k).sort(()=>Math.random()-.5)])].slice(0,6);
+ const qs=keys.map(k=>({k,t:`Where do you stand on ${BNAME[k].toLowerCase()}, and how is your position different from ${RC().os}\u2019s?`}));
+ qs.splice(2,0,{k:'local',t:'What is the single biggest problem in this community, and what would you do about it in your first year?'});
+ qs.splice(4,0,S.flips?{k:'flip',t:`You\u2019ve changed your positions ${S.flips} time${S.flips>1?'s':''} this campaign. Why should voters trust where you stand today?`}:{k:'money',t:'Who is funding your campaign, and what do they expect in return?'});
+ if(knownHot().length)qs.splice(6,0,{k:'hot',t:`Your opponent has faced questions about this: ${knownHot()[0][1].toLowerCase()}. Is that fair game?`});
+ qs.push({k:'close',t:'You have thirty seconds. Why should people vote for you?'});
+ return {i:0,qs:qs.slice(0,10),tot:{},last:null,t0:0}}
+function toneText(tone,q){const os=RC().os,nm=q.k in BNAME?BNAME[q.k].toLowerCase():'',side=q.k in S.b?(S.b[q.k]>=6?BELIEFS.find(b=>b.k===q.k).hi:BELIEFS.find(b=>b.k===q.k).lo).toLowerCase():'';
+ const L={aggr:{close:`\u201c${os} has had years and delivered nothing. I\u2019m done waiting, and so are you.\u201d`,hot:`\u201cIt\u2019s more than fair game. Voters deserve to know.\u201d`,flip:`\u201cAt least I can admit when I\u2019m wrong. ${os} never has.\u201d`,local:`\u201cThe biggest problem is people like ${os} who\u2019ve let it rot.\u201d`,money:`\u201cAsk ${os} about his donors before you ask about mine.\u201d`,d:`\u201c${os} is flat wrong on ${nm}, and everybody in this room knows it.\u201d`},
+  asrt:{close:'\u201cI\u2019ll show up, I\u2019ll tell you the truth, and I\u2019ll get the work done.\u201d',hot:'\u201cIt\u2019s on the record. Voters can judge it.\u201d',flip:'\u201cI listened and I learned. Here\u2019s where I stand, and I\u2019m not moving.\u201d',local:'\u201cHousing costs. Here\u2019s my plan for year one.\u201d',money:'\u201cNeighbors and small businesses. Every name is public.\u201d',d:`\u201cOn ${nm}, my answer is: ${side}. Here\u2019s my plan, and I\u2019ll stand by it.\u201d`},
+  meas:{close:'\u201cI\u2019ll work with anyone who wants to solve problems. Look at the details and decide.\u201d',hot:'\u201cLet\u2019s focus on the issues. Voters can read the record.\u201d',flip:'\u201cIt\u2019s fair to ask. Here\u2019s exactly what changed my mind.\u201d',local:'\u201cIt\u2019s complicated. Here\u2019s what the numbers say, and where I\u2019d start.\u201d',money:'\u201cHere\u2019s the breakdown, and I support stricter disclosure rules.\u201d',d:`\u201cOn ${nm}, there are trade-offs. Here\u2019s what the evidence says and where I\u2019d start.\u201d`},
+  pand:{close:'\u201cYou folks are the best people in the state, and I\u2019ll never forget it.\u201d',hot:'\u201cWhatever this crowd thinks, I think too.\u201d',flip:'\u201cI\u2019ll stand wherever you want me to stand.\u201d',local:'\u201cWhatever you just said. That\u2019s the biggest problem.\u201d',money:'\u201cMy donors are people just like you, every one.\u201d',d:`\u201cWhatever you folks want on ${nm}, I\u2019m with you.\u201d`},
+  dodge:{close:'\u201cThat\u2019s a great question. Let me get back to you.\u201d',hot:'\u201cI\u2019m not going to get into that.\u201d',flip:'\u201cLet\u2019s talk about the future.\u201d',local:'\u201cThere are a lot of problems. All of them matter.\u201d',money:'\u201cAll of that is on file somewhere.\u201d',d:'\u201cLet me get back to what voters really care about.\u201d'}};
+ return L[tone][q.k]||L[tone].d}
+function toneFx(tone,q){const o=own(),rv=rivals(),f={},add=(k,v)=>f[k]=(f[k]||0)+v,hot=q.k==='hot';
+ if(tone==='aggr'){add(o,3);rv.forEach(b=>add(b,-2));if(o!=='I')add('I',-2);add('press',-1);add('opp',hot?-4:-2)}
+ if(tone==='asrt'){if((S.m.cred??50)>=45){['D','R','I'].forEach(b=>add(b,1.5));add('cred',1)}else{add('I',-1);add('cred',-1)}}
+ if(tone==='meas'){add('I',2.5);add('press',1.5);if(o!=='I')add(o,-1);add('cred',1.5)}
+ if(tone==='pand'){['D','R','I'].forEach(b=>add(b,1));add('cred',-3);add('integ',-2)}
+ if(tone==='dodge'){add('integ',-1.5);add('cred',-1)}
+ if(tone==='freeze'){['D','R','I'].forEach(b=>add(b,-1));add('cred',-4)}
+ return f}
+let DT=null;
+function debLimit(){return 8+(S.prep?3:0)+sk('spk')*.5-(S.m.en<40?2:0)}
+function debateView(){const d=S.deb,q=d.qs[d.i],r=RC();
+ if(d.last)return `<section class="panel dbt"><div class="qn"><span>Question ${d.i+1} of ${d.qs.length}</span><span>vs. ${esc(r.os)}</span></div><h2>${esc(q.t)}</h2>
+  <div class="reply" style="border-left-color:var(--red)"><b>You (${d.last.tone==='freeze'?'froze':TONES.find(t=>t[0]===d.last.tone)[1].toLowerCase()}):</b> ${esc(d.last.txt)}</div>
+  <div class="reply"><b>${esc(r.os)}:</b> ${esc(d.last.opp)}</div><span class="arr">${arrows(d.last.fx)}</span>
+  <button class="big" data-go="dnext" style="margin-top:12px">${d.i+1<d.qs.length?'Next question':'See who won'}</button></section>`;
+ return `<section class="panel dbt"><div class="qn"><span>Question ${d.i+1} of ${d.qs.length}</span><span>vs. ${esc(r.os)}</span></div><div class="mod">${img('char-moderator')}<h2>${esc(q.t)}</h2></div><div class="clock"><u id="clk" style="width:100%"></u></div>
+ ${TONES.map(([k,n])=>`<button class="tone" data-tone="${k}"><b>${n}</b>${esc(toneText(k,q))}</button>`).join('')}</section>`}
+function debAnswer(tone){clearInterval(DT);const d=S.deb,q=d.qs[d.i],fx=toneFx(tone,q);for(const k in fx)d.tot[k]=(d.tot[k]||0)+fx[k];
+ const st=OSTY[S.office];d.last={tone,txt:tone==='freeze'?'(Silence. You lost your train of thought.)':toneText(tone,q),opp:st.l[Math.random()*st.l.length|0],fx};snd(tone==='freeze'?'bad':'stamp');save();render()}
+function debStart(){clearInterval(DT);const el=$('#clk');if(!el)return;const lim=debLimit()*1000,t0=Date.now();
+ DT=setInterval(()=>{const f=1-(Date.now()-t0)/lim;const e=$('#clk');if(!e){clearInterval(DT);return}e.style.width=Math.max(0,f*100)+'%';if(f<=0)debAnswer('freeze')},100)}
+function debResult(){const d=S.deb,t=d.tot,x=MIX[S.office];const sc=x.D*(t.D||0)+x.R*(t.R||0)+x.I*(t.I||0)+(t.cred||0)*.6+(t.press||0)*.3-(t.opp||0)*.4+(Math.random()*6-3);
+ const you=cl(50+sc*1.6,20,80),win=you>=50;
+ return `<section class="panel rep night">${img('debate-stage','ic').replace('class="ic"','style="display:block;width:120px;height:120px;margin:0 auto"')}<span class="mute">Debate night</span><h2>${win?'You won the debate':'You lost the debate'}</h2>
+ <div class="poll"><b>Who won? Instant poll</b><div class="row you"><span>${esc(S.name)}</span><div class="b"><u style="width:${you}%"></u></div><span>${Math.round(you)}%</span></div>
+ <div class="row them"><span>${esc(RC().os)}</span><div class="b"><u style="width:${100-you}%"></u></div><span>${Math.round(100-you)}%</span></div></div>
+ <span class="arr">${arrows(t)}</span><button class="big" data-go="debdone" data-win="${win?1:0}" style="margin-top:12px">Back to the campaign</button></section>`}
+function visible(c){return c.c.map((o,i)=>[o,i]).filter(([o])=>!(S.mgr==='straight'&&o.dirty))}
+function suggest(c,vis){if(!S.mgr||vis.length<2)return -1;const w=MW[S.mgr];let best=-1,bs=-1e9;
+ for(const [o,i] of vis){let sc=0;const af=toB(allFx(o)),x=MIX[S.office];const vk={...af,app:x.D*(af.D||0)+x.R*(af.R||0)+x.I*(af.I||0),party:af[own()]||0,other:rivals().reduce((a,b)=>a+(af[b]||0),0)};for(const k in w)sc+=(w[k]||0)*(vk[k]||0);if(o.risk)sc-=S.mgr==='fixer'?0:3;if(o.pos&&S.mgr==='insider'){const l=Math.sign(PRESET[S.party][o.pos[0]]-5.5);sc+=l===o.pos[1]?4:-4}
+  if(sc>bs){bs=sc;best=i}}return best}
+const FXN={cred:'credibility',fam:'family',app:'approval',D:'Democrats',R:'Republicans',I:'Independents',press:'press',en:'energy',party:'with your party',other:'other party',integ:'integrity',funds:'funds',rec:'name rec',vol:'volunteers',opp:'opponent'};
+function fxText(fx0){const fx=toB(fx0);delete fx.rel;const a=Object.entries(fx).filter(([k,v])=>Math.abs(v)>=(k==='funds'?1:.5));if(!a.length)return 'No change';
+ return a.map(([k,v])=>`${v>0?'+':''}${k==='funds'?kmoney(Math.abs(v)).replace('$',v<0?'-$':'$').replace(/^\+-/,'-'):Math.round(v)} ${k==='opp'?RC().os:FXN[k]}`).join(' \u00b7 ')}
+function climbView(){
+ return `<section class="panel setup"><h2>What\u2019s next?</h2><p class="mute">Halfway through your council term, two doors open.</p>
+ ${['mayor','house'].map(k=>{const r=RACES[k];return `<button class="mopt" data-race="${k}" aria-pressed="${S.next===k}">${img(r.ic)||'<span class="ph"></span>'}<span><b>${r.title}</b><small>vs. ${r.opp}</small><small>${r.d}</small></span></button>`}).join('')}
+ <button class="big" data-go="tomgr" ${S.next?'':'disabled'} style="margin-top:10px">Hire a campaign manager</button></section>`}
+function mgrView(){
+ return `<section class="panel setup"><h2>Hire your manager</h2><p class="mute">Your manager suggests an answer on every card. Overrule them too often and they quit.</p>
+ ${Object.entries(MGRS).map(([k,m])=>`<button class="mopt" data-mgr="${k}" aria-pressed="${S.pmgr===k}">${img(m.ic)||'<span class="ph"></span>'}<span><b>${m.n}, ${m.t}</b><small>${m.cost?money(m.cost)+' a week':'Free'}</small><small>${m.d}</small></span></button>`).join('')}
+ <button class="big" data-go="race2" ${S.pmgr?'':'disabled'} style="margin-top:10px">Launch the campaign</button></section>`}
+function primaryView(){const pass=S.pfield?S.pfield.every(r=>S.prim>r.v):S.prim>=50;
+ return `<section class="panel night">${img(RC().ic,'ic').replace('class="ic"','style="display:block;width:96px;height:96px;margin:0 auto 4px"')}<span class="mute">Week 8</span><h2>Primary night</h2>
+ <p>Your party\u2019s voters picked their nominee. Approval with ${BN[own()]} going in: ${Math.round(S.m[own()])}%.</p>
+ <div class="row you"><span>${esc(S.name)}</span><div class="b"><u style="width:${S.prim}%"></u></div><span>${Math.round(S.prim)}%</span></div>
+ ${S.pfield?S.pfield.map(r=>`<div class="row them"><span>${RIV[r.k].n.split(' ')[0]}</span><div class="b"><u style="width:${r.v}%;background:#7c849e"></u></div><span>${Math.round(r.v)}%</span></div>`).join(''):`<div class="row them"><span>Challenger</span><div class="b"><u style="width:${100-S.prim}%"></u></div><span>${Math.round(100-S.prim)}%</span></div>`}
+ <p><b>${pass?'You\u2019re the nominee. On to the general.':'You lost the primary.'}</b>${S.pfield&&pass?' A crowded field means a plurality wins. Now the losers decide what to do about you.':''}</p>
+ <button class="big" data-go="${pass?'postprim':'primlose'}">${pass?'Keep going':'See the result'}</button></section>`}
+function startRace2(){
+ const o=S.next,m=S.m;S.office=o;S.mgr=S.pmgr;S.loy=100;S.quit=false;S.nomoney=0;S.primDone=false;S.msgHit=false;
+ S.m={D:cl(44+(m.D-44)*.4),R:cl(40+(m.R-40)*.4),I:cl(42+(m.I-42)*.4),integ:m.integ,funds:m.funds,rec:m.rec*.6,vol:Math.round(m.vol*.5),opp:RACES[o].opp0,en:Math.max(70,m.en),press:50+(m.press-50)*.5,fam:Math.max(50,m.fam??70),cred:(m.cred??50)+4};S.debDone=false;S.prep=false;S.echo=[];S.famHit=0;apply({});S.pool=POOL[o];S.hdebt=0;S.hnext=0;S.forced=false;S.dos=false;S.clean=0;S.profHit=false;
+ Object.assign(S,{usedL:{},lastPoll:null,prevPoll:null,lastPollWk:0,week:1,picks:[],queue:[],seen:[],bt:{},mflips:0,ffHit:false,month:null,result:null,phase:'intro',wx:{},later:[],vs:0,mom:0});vaFix();
+ WEEKS=WKS[o]||16;if(RACES[o].fed){S.m.funds=Math.round(10000+Math.min(m.funds,25000)*.2);S.m.rec=Math.max(12,m.rec*.35);fedStart()}
+ S.flash=`${MGRS[S.mgr].n} is on board. ${RACES[o].title} starts now.`+(RACES[o].fed?` State campaign money can\u2019t move into a federal race, so you\u2019re starting with ${money(S.m.funds)}.`:'')}
+const snap=()=>{const c={...S};delete c.undo;S.undo=JSON.stringify(c)};
+const undoBtn=t=>S.undo&&!S.undoUsed?`<button class="sec" data-go="undo">${t}</button>`:'';
+function runWeek(){let restN=0;
+ snap();
+ if(S.week%4===1)S.month={start:{...S.m},big:null,best:null,worst:null};
+ const q=[],rc=[];
+ const note=(ic,t,line,fx,tr)=>{rc.push({ic,t,line,fx:fxText(fx),tr});if(tr===2&&!S.month.best)S.month.best=line;if(tr===0&&!S.month.worst)S.month.worst=line};
+ for(const p of S.picks){const [id,...o]=p.split(':'),a=ACT.find(x=>x.id===id);
+  if(id==='attack'){q.push('attack');continue}
+  if(id==='oppo'){apply({funds:-actCost('oppo')});const h=hiddenHot()[0];if(h){S.rev[S.office+h[0]]=1;note('card-boom','Opposition research',`Your researcher found something: ${h[1]}.`,{funds:-actCost('oppo')},2)}continue}
+  if(id==='rest'){restN++;S.rested=true;const qv=roll(),tr=tier(qv),g=Math.round((14+qv*12)/restN),fm=Math.max(2,Math.round(8/restN));apply({en:g,fam:fm});note(AICON.rest,restN>1?'More time off':'Time off',pickLine('rest',tr),{en:g,fam:fm},tr);continue}
+  if(id==='swing'){const rg=o[0],R0=REG[rg],qv=roll(),tr=tier(qv),md=mods('doors'),g=Math.round((6+qv*9)*md.k);S.reg[rg]=cl(S.reg[rg]+g,0,100);const fx={rec:1+qv*1.5,[R0.b]:.5+qv*1.5};apply(fx);note(AICON.swing,`Regional swing: ${R0.n}`,pickLine('swing',tr)+` Reach in ${R0.n} +${g}.`+(md.why.length?` Slowed or boosted by: ${md.why.join(', ')}.`:''),fx,tr);continue}
+  if(id==='office'){const rg=o[0];apply({funds:-4000});S.fo[rg]=1;S.reg[rg]=cl(S.reg[rg]+4,0,100);note(AICON.office,`Field office: ${REG[rg].n}`,'You signed a lease, hung a banner and ordered too many pizzas. The office opens Monday.',{funds:-4000},1);continue}
+  if(id==='poll'){apply({funds:-600});note('card-newspaper','Commissioned poll','Your pollster fielded a quick survey. Results are in the box at the top.',{funds:-600},1);S.wantPoll=true;continue}
+  if(id==='prep'){S.prep=true;note('card-mic','Debate prep','Mock questions, a tough practice moderator and flash cards. You\u2019ll have more time on every answer.',{en:-8},1);continue}
+  const qv=roll(),tr=tier(qv);
+  if(id==='ads'){const [med,msg,tgt]=o,M=MEDIA[med],fx=adFx(med,msg,tgt,.3+qv*1.3);apply(fx);
+   note(M.ic,`${M.n}: ${MSGN[msg].toLowerCase()} ad, ${tgt==='base'?'your base':tgt==='their'?'their base':'swing voters'}`,(l=>l[Math.random()*l.length|0])(ADL[med][tr]),fx,tr);
+   if(msg==='attack'&&Math.random()<.35)q.push('answer');continue}
+  const md=mods(id),fx={};
+  for(const [lo,hi,k] of a.r){let v=(lo+qv*(hi-lo))*md.k;if(id==='town')v*=1+Math.min(.5,S.va.events*.05);if(id==='call'&&S.mgr==='straight')v*=.7;
+   if(id==='call'||id==='fund'){const pf=poolF(),fat=id==='call'&&S.lastCall===S.week-1?.65:1;v*=pf*fat*(id==='fund'?.5+S.m.rec/100:1);if(pf<.6)md.why.push('tapped-out donors');if(fat<1)md.why.push('donor fatigue');S.pool-=v;if(id==='call')S.lastCall=S.week}
+   if(k==='rec'&&(id==='town'))v*=cov();
+   if(k==='funds'&&(id==='call'||id==='fund'))v*=FUNDK[S.office]||1;if(k==='vol')v=Math.round(v);fx[k]=(fx[k]||0)+v}
+  if(id==='cable')fx.other=-(1+qv*2);if(id==='trip'){for(const r in REG)S.reg[r]=cl(S.reg[r]-3,0,100);fx.I=(fx.I||0)-.8}
+  let extra='';if((id==='endorse'&&Math.random()<.18+qv*.3)||(id==='edboard'&&Math.random()<.12+qv*.2)){const left=ENDS.filter(x=>!S.ends.includes(x.n)&&(id==='edboard'?/Ledger/.test(x.n):!/Ledger/.test(x.n)));if(left.length){const E=left[Math.random()*left.length|0];S.ends.push(E.n);for(const q2 in E.fx)fx[q2]=(fx[q2]||0)+E.fx[q2];extra=` Endorsed by ${E.n}!`;S.flash=`New endorsement: ${E.n}.`}}
+  if(id==='trip')extra+=' Back home, people noticed you were gone.';
+  if(a.cost)fx.funds=(fx.funds||0)-a.cost;
+  if(id==='town'&&tr===2)fx.cred=2;if(id==='town'&&tr===0)fx.cred=-1;
+  apply(fx);note(AICON[id],a.n,pickLine(id,tr)+extra+(md.why.length?` Slowed or boosted by: ${md.why.join(', ')}.`:''),fx,tr)}
+ volWork(note);
+ if(RC().fed&&S.reg)fedWeek(note);
+ {const used=usedH(),bh=baseH(),late=Math.max(0,used-bh),spent=enCost(),rec=Math.round((22+Math.max(0,bh-used)*4)*(S.m.fam<30?.7:1));apply({en:-spent});apply({en:rec});
+  const ff=-late*4-(used>=bh&&!S.picks.includes('rest')?2:0)+(holiday(S.week)&&used<=8?5:0)+(used<bh-2?3:0);if(ff)apply({fam:ff});
+  if(ff)note('meter-family','Home life',ff<0?(late?`You worked ${late/2} extra day${late>2?'s':''} of nights and weekends. Home noticed.`:'Another full week with no time off.'):'Some real time at home this week.',{fam:ff},ff<-5?0:1);
+  if(S.m.fam>=75){apply({vol:1,press:.5,I:.3})}
+  note('act-insiders','Energy',`${late?`${late} late-night hour${late>1?'s':''} on top of a full week. `:''}Spent ${spent}, recovered ${rec}.`,{en:rec-spent},spent>rec+15?0:1)}
+ if(S.m.en<=0){S.forced=true;S.flash='You hit empty. Next week you can only manage a few hours.'}else S.forced=false;
+ {const b=Math.round((BURN[S.office]||150)*(1-.05*sk('fin')));apply({funds:-b});note('meter-funds','Office, staff and gas',`The weekly bills came due.`,{funds:-b},1)}
+ if(!S.picks.some(p=>/^(doors|town|ads|fund|swing|rally|cable)/.test(p))&&!S.va.canvass&&!S.va.lit){apply({app:-1.2,rec:-1});note('card-boom','Out of sight','No doors, ads, events or canvassers this week. Voters forget fast.',{app:-1.2,rec:-1},0)}
+ S.pool=Math.min(POOL[S.office]||30000,S.pool+(POOL[S.office]||30000)*.01*(1+S.m.rec/100));
+ S.clean=S.m.integ>=85?S.clean+1:0;
+ if(S.mgr){const g=MGRS[S.mgr];apply({funds:-g.cost});
+  if(S.mgr==='straight')apply({integ:.8});
+  if(S.mgr==='insider'&&!S.nomoney)apply({funds:400,party:.5});
+  if(S.mgr==='fixer'&&Math.random()<.45){const f=FIXCARDS.filter(c=>!S.seen.includes(c.id));if(f.length){const c=f[Math.random()*f.length|0];q.push(c.id);S.seen.push(c.id)}}
+  if(S.mgr==='insider'&&!S.msgHit&&dist(S.b,PRESET[S.party])>1.6){q.push('message');S.msgHit=true}}
+ if(S.nomoney)S.nomoney--;
+ q.push(...draw(2));
+ {const due=S.echo.filter(x=>x.w<=S.week);if(due.length){q.push('echo:'+due[0].k+':'+due[0].n);S.echo=S.echo.filter(x=>x!==due[0])}}
+ if(S.m.fam<30&&S.famHit<3&&Math.random()<.3){q.push(FAMCARDS[S.famHit%3].id);S.famHit++}
+ if(!S.debDone&&S.week>=6&&(S.m.press>=55||S.m.rec>=35||S.week>=11)){q.push('debinv');S.debDone=true}
+ if(S.m.en<25&&Math.random()<.35)q.push('gaffe');
+ if(S.sick&&S.sick.left>0){S.hnext+=S.sick.lose;S.sickWk=S.week+1;apply({en:-S.sick.en});S.sick.left--;if(S.sick.left<=0)S.sick=null}
+ else if(!S.sick&&S.week>1&&Math.random()<.04+(S.m.en<40?.06:0)+(wx()==='Rain'?.01:0)){let r=Math.random()*ILLS.reduce((a,x)=>a+x.wt,0);const x=ILLS.find(x=>(r-=x.wt)<0)||ILLS[0];S.sick={...x,left:x.w};S.sickWk=S.week+1;S.hnext+=x.lose;S.sick.left--;if(S.sick.left<=0)S.sick.done=1;q.unshift('sick')}
+ if(S.mhRest){S.hnext+=6;S.mhRest--;S.mhWk=S.week+1}
+ if(!S.mhHit&&S.m.en<40&&S.m.fam<50&&Math.random()<.35){q.push('mh');S.mhHit=true}
+ if(!S.omhHit&&S.week>=5&&Math.random()<.07){q.push('omh');S.omhHit=true}
+ if(S.clean>=6&&!S.profHit){q.push('profile');S.profHit=true}
+ {const ds=Object.keys(DONORS).filter(k=>DONORS[k].amt[S.office]>0&&S.rel[k]>0);if(ds.length&&Math.random()<.3){S.dn=ds[Math.random()*ds.length|0];q.push('donor')}}
+ const due=S.later.filter(x=>x.w<=S.week);if(due.length){S.co=due[0];q.push('callout');S.later=S.later.filter(x=>x!==due[0])}
+ if(S.mflips>=2&&!S.ffHit){q.unshift('flipflop');S.ffHit=true}
+ if(S.recq){const d=S.recq.filter(x=>x.w<=S.week);if(d.length){q.push('rec:'+d[0].k);S.recq=S.recq.filter(x=>x!==d[0])}}
+ if(S.pend&&S.pend.length){q.unshift(...S.pend);S.pend=[]}
+ if(S.m.integ<65&&Math.random()<(65-S.m.integ)/70*(S.mgr==='fixer'?1.4:1)*(S.m.press<30?1.5:S.m.press>70?.8:1))q.push('scandal');
+ S.queue=q;S.picks=[];S.adb=null;apply({opp:1.8*16/WEEKS});
+ if(S.wantPoll||S.week>=WEEKS-3){S.prevPoll=S.lastPoll;S.lastPoll=cl(share()+(Math.random()*4-2),5,95);S.lastPollWk=S.week;S.wantPoll=false}
+ S.lastPick=false;S.recap=rc;S.phase='recap';save();render();window.scrollTo(0,0);
+ if(rc.some(r=>r.tr===2))snd('good');else if(rc.some(r=>r.fx.includes('funds')))snd('cash');
+}
+
+function pick(i){
+ snap();
+ const c=byId(S.queue[0]),o=c.c[i],sg=suggest(c,visible(c));
+ apply(o.fx);
+ if(c.id==='scandal'&&S.mgr==='fixer')apply({app:-2});
+ if(o.party){const nb={...S.b};for(const x of BELIEFS){const t=PRESET[S.party][x.k];nb[x.k]+=Math.sign(t-nb[x.k])*Math.min(2,Math.abs(t-nb[x.k]))}
+  const fc=flipCost(nb),a=partyFx(S.b),z=partyFx(nb);apply({app:-fc.app*.6,integ:-fc.integ*.6});addB(diffB(z,a));fc.moved.forEach(k=>S.bt[k]=S.week);S.flips+=fc.moved.length;S.mflips+=2;S.b=nb;S.flash='You moved toward the party line. Hal is happy. Voters noticed the shift.'}
+ if(o.nomoney)S.nomoney=4;
+ if(o.hd)S.hnext+=o.hd;
+ {const base=c.id.startsWith('echo:')?null:c.id+':'+i;if(base&&ECHO[base]&&Math.random()<(/^(mh|omh|comp):/.test(base)?.8:.34))S.echo.push({w:S.week+1+(Math.random()*4|0),k:base,n:Math.random()*ECHO[base].length|0})}
+ if(c.id==='sick'&&S.sick){if(i===0&&S.sick.k!=='lep'){S.sick.left=Math.max(0,S.sick.left-1)}if(i===1&&S.sick.k!=='lep'){S.sick.left++}if(S.sick.done||S.sick.left<=0)S.sick=null}
+ if(c.id==='mh'&&i<2)S.mhRest=2;
+ if(c.id.startsWith('rival:')){const k=c.id.slice(6),v=S.rv[k],nm=RIV[k].n;
+  if(v.st==='sulk'){if(i===0){if(Math.random()<.55){v.st='endorse';apply({party:3,I:1});S.flash=`${nm} agreed to endorse you.`}else{apply({party:-1});S.flash=`${nm} said no, politely.`}}else if(i===1){v.st='endorse';S.flash=`${nm} endorsed you and starts on your staff Monday.`}else v.st='done'}
+  else if(v.st==='attack'){if(i===0){if(Math.random()<.5){v.st='done';S.flash=`${nm} agreed to stop. Not an endorsement, but quiet.`}else S.flash=`${nm} left the coffee shop angrier than before.`}else if(i===1&&Math.random()<.4){v.st='done';S.flash=`${nm} finally backed off.`}}
+  else v.st='done'}
+ if(c.id==='debinv'&&i===0){S.queue.shift();S.deb=newDebate();S.phase='debate';save();render();window.scrollTo(0,0);return}
+ if(c.id==='donor'){const d=DONORS[S.dn];if(i<2){S.hnext+=2;S.rel[S.dn]=Math.min(100,S.rel[S.dn]+(i?20:10));if(i)S.flash=`${d.n} will expect you to lean ${d.pr==='She'?'her':'his'} way on ${BNAME[d.ask].toLowerCase()}.`}
+  else{S.rel[S.dn]-=30;if(S.rel[S.dn]<=0){apply({opp:3});S.flash=`${d.n} is writing checks to ${RC().os} now.`}}}
+ if(sg>=0&&i!==sg&&S.mgr){S.loy-=12-2*Math.min(3,sk('lead'));if(S.loy<=0){S.queue.push('quit');if(S.mgr==='fixer')S.queue.push('leak');S.mgr=null;S.quit=true}}
+ if(o.pos){const z=posFx(o);apply(z.fx);if(z.msg)S.flash=z.msg;S.later.push({w:S.week+2+(Math.random()*2|0),k:o.pos[0]})}
+ {const af=toB(allFx(o)),sc=((af.D||0)+(af.R||0)+(af.I||0))/3+(af.integ||0)*.5-(af.opp||0)*.5;snd(sc>1?'good':sc<-1?'bad':'stamp')}
+ if(['scandal','backfire','leak'].includes(c.id)&&S.m.vol>=5){const l=Math.ceil(S.m.vol*.1);S.m.vol-=l;vaFix();S.flash=`${l} volunteers quit over the story.`}
+ {const n=S.name,os=RC().os,H={scandal:`${n} campaign stumbles after fact-check`,backfire:`${n} retracts claim about ${os}`,flipflop:`${os} hammers ${n} as a flip-flopper`,leak:`Former aide: ${n} campaign played dirty`,callout:`${os} ad targets ${n} on ${BNAME[(S.co||{}).k||'tax'].toLowerCase()}`};if(H[c.id]){S.pop=H[c.id];S.popk=c.id}if(c.id==='viral'&&i===0){S.pop=`${n} laughs off on-air slip, wins the internet`;S.popk='viral'}}
+ S.log.push(c.h);
+ if(o.risk&&Math.random()<o.risk)S.queue.push('backfire');
+ if(c.id==='flipflop')S.month&&(S.month.big='flip');
+ if(c.id==='scandal'||c.id==='backfire')S.month&&(S.month.big='scandal');
+ S.queue.shift();S.lastPick=true;
+ if(!S.queue.length)endWeek();
+ else{S.phase='card'}
+ save();render();
+}
+
+function endWeek(){
+ S.week++;S.undoUsed=false;S.undo=null;S.hdebt=S.hnext;S.hnext=0;
+ if(RC().primary&&S.week===9&&!S.primDone){S.primDone=true;S.prim=cl(S.m[own()]*.9+8+(Math.random()*8-4)-Math.max(0,dist(S.b,PRESET[S.party])-1.5)*4,10,90);if(RC().fed){const x=cl(S.prim*.62+(S.ends.length*2),8,75),ws=S.rivals.map(()=>.6+Math.random()*.8),t=ws.reduce((a,b)=>a+b,0);S.prim=x;S.pfield=S.rivals.map((k,i)=>({k,v:(100-x)*ws[i]/t}))}else S.pfield=null;S.month.head=headline();S.phase='primary';return}
+ if((S.week-1)%4===0){S.month.head=headline();S.mom=share()-50;S.prevPoll=S.lastPoll;S.lastPoll=cl(share()+(Math.random()*4-2),5,95);S.lastPollWk=S.week-1;S.phase='report'}
+ else S.phase='plan';
+}
+
+function headline(){
+ const r=S.month,m=S.m,n=S.name;
+ if(r.big==='scandal')return `${n} campaign stumbles after fact-check`;
+ if(r.big==='flip'||S.mflips>=2)return `${n} changes positions again`;
+ const da=m.app-r.start.app,dr=m.rec-r.start.rec,di=m.integ-r.start.integ;
+ if(di<-15)return `Questions swirl around ${n}\u2019s money`;
+ if(da>6)return T(`${n} gaining ground in Ward 2`);
+ if(dr>10)return `Who is ${n}? More voters are finding out`;
+ if(da<-3)return T(`Pruitt pulls ahead as ${n} struggles`);
+ return T(`Ward 2 race stays tight`);
+}
+
+function runNight(){
+ const final=share((Math.random()*6)-3),fin={you:final,them:100-final};
+ S.result={you:final,win:final>50};save();
+ const red=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let k=0;
+ const step=()=>{k++;
+  const f=k/12,jit=k<12?(Math.random()*6-3)*(1-f):0;
+  const y=cl(fin.you+jit,0,100),t=100-y;
+  $('#yb').style.width=y*f+'%';$('#tb').style.width=t*f+'%';
+  $('#yp').textContent=Math.round(y)+'%';$('#tp').textContent=Math.round(t)+'%';
+  const cells=document.querySelectorAll('#prec i');
+  cells[k-1].className=Math.random()<y/100?'y':'t';
+  $('#pr').textContent=`${k} of 12 precincts reporting`;
+  if(k<12)setTimeout(step,red?0:650);else setTimeout(()=>{S.phase='end';earnBadges();save();render();if(S.result.win){confetti();snd('win')}else snd('bad');sting(S.result.win)},red?0:1600);
+ };
+ setTimeout(step,red?0:500);
+}
+
+function bindSwipe(){
+ const ev=$('#ev');if(!ev)return;
+ const c=byId(S.queue[0]),vis=visible(c);if(vis.length!==2)return;
+ let x0=null,dx=0;
+ ev.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;x0=e.clientX;ev.style.transition='none'});
+ ev.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;ev.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`});
+ const up=()=>{if(x0===null)return;ev.style.transition='';x0=null;
+  if(Math.abs(dx)>90){const i=vis[dx<0?0:1][1];dx=0;pick(i)}else{ev.style.transform='';dx=0}};
+ ev.addEventListener('pointerup',up);ev.addEventListener('pointercancel',up);
+}
+
+let BUSY=0;
+document.addEventListener('pointerdown',()=>{if(S&&S.snd){try{AC=AC||new AudioContext();if(AC.state==='suspended')AC.resume()}catch(e){}}},true);
+document.addEventListener('click',e=>{
+ if(e.target.classList&&e.target.classList.contains('adbw')){S.adb=null;S.rsel=null;render();return}
+ if(e.target.closest('.dealo'))return;
+ if(S.dos&&e.target.closest('[data-stop]')&&!e.target.closest('[data-go=dosx]'))return;
+ if(e.target.closest('[data-go=dosx]')){S.dos=false;render();return}
+ if(e.target.closest('[data-go=dos]')){S.dos=true;render();return}
+ if(e.target.closest('[data-go=popok]')){e.target.closest('.pop').remove();return}
+ if(e.target.closest('.pop'))return;
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.set){S[b.dataset.set]=b.dataset.v;const n=$('#cname');if(n)S.name=n.value;render();return}
+ if(b.dataset.act){const A=ACT.find(x=>x.id===b.dataset.act);if(b.dataset.act==='ads')S.adb={med:'mail',msg:'pos',tgt:'swing'};else if(A&&A.reg)S.rsel=A.id;else S.picks.push(b.dataset.act);save();render();return}
+ if(b.dataset.reg){S.picks.push(S.rsel+':'+b.dataset.reg);S.rsel=null;save();render();return}
+ if(b.dataset.plat){S.plat=S.plat||{};if(b.dataset.v)S.plat[b.dataset.plat]=b.dataset.v;else delete S.plat[b.dataset.plat];render();return}
+ if(b.dataset.adb){S.adb[b.dataset.adb]=b.dataset.v;render();return}
+ if(b.dataset.va){const k=b.dataset.va,d=+b.dataset.d;if(d<0&&S.va[k]>0)S.va[k]--;if(d>0&&vaTot()<Math.floor(S.m.vol))S.va[k]++;save();render();return}
+ if(b.dataset.rm){S.picks.splice(+b.dataset.rm,1);save();render();return}
+ if(b.dataset.pick){if(BUSY)return;const ev=$('#ev'),i=+b.dataset.pick;if(ev&&!matchMedia('(prefers-reduced-motion:reduce)').matches){BUSY=1;ev.classList.add('out');setTimeout(()=>{BUSY=0;pick(i)},200)}else pick(i);return}
+ if(b.dataset.st){const k=b.dataset.st,d=+b.dataset.d,tot=STATS.reduce((a,[x])=>a+S.cst[x],0);if(d<0&&S.cst[k]>0)S.cst[k]--;if(d>0&&tot<10&&S.cst[k]<4)S.cst[k]++;render();return}
+ if(b.dataset.tone){if(S.deb&&!S.deb.last)debAnswer(b.dataset.tone);return}
+ if(b.dataset.race){S.next=b.dataset.race;render();return}
+ if(b.dataset.mgr){S.pmgr=b.dataset.mgr;render();return}
+ const g=b.dataset.go;
+ if(g==='beliefs'){S.name=($('#cname').value.trim()||'Pat Morales').slice(0,28);if(!S.b||S.bp!==S.party){S.b={...PRESET[S.party]};S.bp=S.party}S.step=2;save();render();window.scrollTo(0,0)}
+ if(g==='back1'){S.step=1;render();window.scrollTo(0,0)}
+ if(g==='edit'){S.edit=true;S.nb={...S.b};render();window.scrollTo(0,0)}
+ if(g==='cancel'){S.edit=false;S.nb=null;render();window.scrollTo(0,0)}
+ if(g==='commit'){const c=flipCost(S.nb),o=partyFx(S.b),n=partyFx(S.nb);
+  if(c.moved.length){apply({app:-c.app,integ:-c.integ,cred:-c.moved.length});addB(diffB(n,o));
+   c.moved.forEach(k=>S.bt[k]=S.week);S.flips+=c.moved.length;S.mflips+=c.moved.length+(c.integ?1:0);
+   S.flash=`Positions updated. ${costText().replace(/^.*?Cost: /,'Cost: ')}`}
+  S.b=S.nb;S.nb=null;S.edit=false;save();render();window.scrollTo(0,0)}
+ if(g==='start'){S.preStart=JSON.stringify({...S,preStart:null});
+  const bg=BG.find(x=>x.id===S.bg);apply(bg.fx);apply({rec:sk('grass')*2,press:sk('spk')*2-4,cred:S.bg==='custom'?sk('spk')*2+sk('mgmt')-6:0});
+  addB(S.party==='I'?{I:6,D:-2,R:-2}:{[own()]:8,[rivals()[0]]:-6});addB(partyFx(S.b));S.pool=POOL.council;
+  S.phase='intro';save();render();window.scrollTo(0,0)}
+ if(g==='unstart'&&S.preStart){S=JSON.parse(S.preStart);S.phase='setup';S.step=2;save();render();window.scrollTo(0,0)}
+ if(g==='play'){S.phase='setup';render();window.scrollTo(0,0)}
+ if(g==='cont'){const d=saved();if(d){S=migrate({...fresh(),...d});LM=null;render();window.scrollTo(0,0)}}
+ if(g==='go'){S.preStart=null;S.phase='plan';save();render();window.scrollTo(0,0)}
+ if(g==='cards'){const go=()=>{document.querySelector('.dealo')?.remove();S.phase='card';save();render();window.scrollTo(0,0)};
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return go();
+  const n=S.queue.length,step=260;
+  document.body.insertAdjacentHTML('beforeend',`<div class="dealo" data-go="dealskip"><div><div class="deck"><div class="cb s2"></div><div class="cb s1"></div>${Array.from({length:n},(_,i)=>`<div class="cb fly" style="--x:${(i-(n-1)/2)*70}px;--y:240px;--r:${(i-(n-1)/2)*9}deg;animation-delay:${i*step}ms"></div>`).join('')}<div class="cb"></div></div><b>Week ${S.week}: ${n} card${n>1?'s':''}</b></div></div>`);
+  for(let i=0;i<n;i++)setTimeout(()=>snd('stamp'),i*step);
+  setTimeout(go,n*step+650)}
+ if(g==='addad'){const a=S.adb;S.picks.push(`ads:${a.med}:${a.msg}:${a.tgt}`);S.adb=null;save();render()}
+ if(g==='cancelad'){S.adb=null;render()}
+ if(g==='autova'){const t=Math.floor(S.m.vol);JOBS.forEach((j,i)=>S.va[j.k]=Math.floor(t/5)+(i<t%5?1:0));save();render()}
+ if(g==='mus'){const on=!musOn();try{localStorage.setItem('wtwh-mus',on?'1':'0')}catch(e){}if(on){mctx();MX&&MX.resume();MCUR=null;music(musFor())}else mstop(.4);render();return}
+ if(g==='snd'){S.snd=!S.snd;try{localStorage.setItem('wtwh-snd',S.snd?'1':'')}catch(e){}render();snd('good')}
+ if(g==='undo'&&S.undo&&!S.undoUsed){const d=JSON.parse(S.undo);S=migrate({...fresh(),...d});S.undoUsed=true;S.undo=null;S.lastPick=false;LM=null;S.flash='Undone. You can only undo once a week.';save();render();window.scrollTo(0,0);return}
+ if(g==='clearplan'){S.picks=[];S.adb=null;save();render();return}
+ if(g==='week')runWeek();
+ if(g==='dnext'){const d=S.deb;d.last=null;d.i++;if(d.i>=d.qs.length)S.phase='debres';save();render();window.scrollTo(0,0)}
+ if(g==='debdone'){const d=S.deb,w=b.dataset.win==='1';apply(d.tot);apply({opp:w?-3:3,en:-6});S.prep=false;S.pop=w?`${S.name} wins the debate, instant poll says`:`${RC().os} gets the better of ${S.name} on debate night`;S.popk='debate';
+  if(Math.random()<.5)S.echo.push({w:S.week+1+(Math.random()*2|0),k:w?'debate:win':'debate:lose',n:0});S.deb=null;
+  if(S.queue.length)S.phase='card';else endWeek();save();render();window.scrollTo(0,0)}
+ if(g==='climb'){S.phase='climb';S.next=null;save();render();window.scrollTo(0,0)}
+ if(g==='tomgr'){S.phase='mgr';S.pmgr=null;render();window.scrollTo(0,0)}
+ if(g==='race2'){startRace2();save();render();window.scrollTo(0,0)}
+ if(g==='platform'){S.phase='platform';S.plat={};save();render();window.scrollTo(0,0)}
+ if(g==='term'){runTerm();save();render();window.scrollTo(0,0)}
+ if(g==='tocongress'){S.next='congress';S.phase='mgr';S.pmgr=S.mgr||S.pmgr;save();render();window.scrollTo(0,0)}
+ if(g==='cancelreg'){S.rsel=null;render();return}
+ if(g==='postprim'){if(S.pfield){S.pend=[];for(const r of S.pfield){const e=.3+(S.m.integ-50)/200+(S.prim-r.v)/100,a=.25;const x=Math.random();S.rv[r.k]={st:x<e?'endorse':x<e+a?'attack':'sulk'};S.pend.push('rival:'+r.k)}}S.phase='report';save();render()}
+ if(g==='primlose'){S.result={you:S.prim,win:false,prim:true,pf:!!S.pfield};S.phase='end';save();render();sting(false)}
+ if(g==='next'){S.mflips=0;S.ffHit=false;S.phase=S.week>WEEKS?'night':'plan';save();render()}
+ if(g==='again'){S={...fresh(),phase:'setup',name:S.name,gen:S.gen,snd:S.snd,party:S.party,bg:S.bg,tips:S.tips,b:{...PRESET[S.party]},bp:S.party};save();render()}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='cname')S.name=t.value;
+ if(t.dataset.b){const o=S.edit?S.nb:S.b,k=t.dataset.b;o[k]=+t.value;$('#o-'+k).textContent=t.value;
+  if(S.edit){$('#r-'+k).classList.toggle('moved',S.nb[k]!==S.b[k]);$('#fc').textContent=costText()}}});
+
+function save(){try{localStorage.setItem('wtwh-save',JSON.stringify(S))}catch(e){}}
+function saved(){try{const d=JSON.parse(localStorage.getItem('wtwh-save')||'null');return d&&d.m&&!['splash','setup','end'].includes(d.phase)?d:null}catch(e){return null}}
+function migrate(x){const m=x.m;if(m&&m.D==null){const a=m.app??45;Object.assign(m,{D:a,R:a,I:a,en:100,press:50})}return x}
+const start=d=>{S=d&&d.phase&&d.phase!=='splash'?migrate({...fresh(),...d}):fresh();try{if(S.snd===false&&localStorage.getItem('wtwh-snd'))S.snd=true}catch(e){}if(S.phase==='night')S.phase='report';render()};
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
