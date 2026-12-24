@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: [".feedback-request", ".github/workflows/feedback.yml", "scripts/fetch_feedback.py"]
+    paths-ignore: [".feedback-request", ".invite-request", ".github/workflows/feedback.yml", ".github/workflows/testers.yml", "scripts/fetch_feedback.py", "scripts/testers.py"]
 
 jobs:
   testflight:
