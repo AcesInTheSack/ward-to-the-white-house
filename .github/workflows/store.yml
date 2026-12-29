@@ -18,5 +18,6 @@ jobs:
         env:
           ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          REVIEW_CONTACT: ${{ secrets.REVIEW_CONTACT }}
           ASC_KEY: ${{ secrets.APP_STORE_CONNECT_API_KEY }}
         run: python scripts/store_listing.py

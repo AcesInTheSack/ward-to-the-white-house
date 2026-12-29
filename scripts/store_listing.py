@@ -1,7 +1,7 @@
 """Fill in the App Store Connect draft for Ward to the White House.
 
-Reads .store-request: "status" only looks, "draft" writes the draft listing.
-It never submits the app for review. Logs are public, so contact details are never printed.
+Reads .store-request: "status" only looks, "draft" writes the draft listing,
+"submit" adds the review contact and sends version 1.0 to App Review. Logs are public, so contact details are never printed.
 """
 import hashlib, json, os, pathlib, time, urllib.error, urllib.request
 import jwt
@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODE = (ROOT / ".store-request").read_text().split()[0]
 BASE = "https://api.appstoreconnect.apple.com"
 BUNDLE = "com.orcritters.wardtothewhitehouse"
-L = json.loads((ROOT / "store/listing.json").read_text()) if MODE != "status" else {}
+L = json.loads((ROOT / "store/listing.json").read_text()) if MODE == "draft" else {}
 fails = []
 
 
@@ -31,12 +31,16 @@ def call(method, path, body=None, what=None):
             return json.loads(raw) if raw else {}
     except urllib.error.HTTPError as e:
         try:
-            msg = " | ".join(x.get("detail") or x.get("title") for x in json.loads(e.read().decode())["errors"])
+            errs = json.loads(e.read().decode())["errors"]
+            for x in list(errs):
+                for more in ((x.get("meta") or {}).get("associatedErrors") or {}).values():
+                    errs += more
+            msg = " | ".join(x.get("detail") or x.get("title") for x in errs)
         except Exception:
             msg = "unreadable error"
         if what:
             fails.append(what)
-            print("FAIL", what, e.code, msg[:600])
+            print("FAIL", what, e.code, msg[:2500])
         return {"_status": e.code, "_msg": msg}
 
 
@@ -153,5 +157,19 @@ if MODE == "draft":
     else:
         fails.append("build"); print("FAIL build not ready")
     time.sleep(90)
+if MODE == "submit":
+    c = lambda t, i: {"data": {"type": t, "id": i}}
+    V = ver["id"]
+    contact = json.loads(os.environ.get("REVIEW_CONTACT") or "{}")
+    rd = call("GET", f"/v1/appStoreVersions/{V}/appStoreReviewDetail")["data"]
+    if contact and not rd["attributes"].get("contactPhone"):
+        patch("appStoreReviewDetails", rd["id"], contact, what="review contact")
+    subs = call("GET", f"/v1/reviewSubmissions?filter[app]={A}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW")["data"]
+    sub = subs[0] if subs else call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"}, "relationships": {"app": c("apps", A)}}}, "open submission").get("data")
+    if sub:
+        item = call("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {"reviewSubmission": c("reviewSubmissions", sub["id"]), "appStoreVersion": c("appStoreVersions", V)}}}, "add version 1.0")
+        if "_status" not in item:
+            patch("reviewSubmissions", sub["id"], {"submitted": True}, what="SUBMIT FOR REVIEW")
+    time.sleep(15)
 status()
 print("FAILED:", fails or "nothing")
