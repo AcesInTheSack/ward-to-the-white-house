@@ -81,7 +81,8 @@ def status():
     for b in builds:
         print("build", b["attributes"]["version"], b["attributes"]["processingState"])
     p = call("GET", f"/v1/apps/{A}/appPriceSchedule")
-    print("price schedule", "missing" if p.get("_status") or not p.get("data") else "set")
+    m = call("GET", f"/v1/appPriceSchedules/{A}/manualPrices?include=appPricePoint,territory")
+    print("prices", [(x["type"], x["attributes"].get("customerPrice"), x["id"][:6]) for x in m.get("included", [])], m.get("_msg"))
     v = call("GET", f"/v1/apps/{A}/appAvailabilityV2")
     print("availability", v.get("_msg") or (v.get("data") or {}).get("attributes"))
 
@@ -128,11 +129,15 @@ if MODE == "draft":
             patch("appScreenshots", r["data"]["id"], {"uploaded": True, "sourceFileChecksum": hashlib.md5(raw).hexdigest()}, what=f.name)
     # Free price
     p = call("GET", f"/v1/apps/{A}/appPriceSchedule")
-    if p.get("_status") or not p.get("data"):
+    if not call("GET", f"/v1/appPriceSchedules/{A}/manualPrices").get("data"):
         pts = call("GET", f"/v1/apps/{A}/appPricePoints?filter[territory]=USA&limit=20")["data"]
         free = next(x for x in pts if float(x["attributes"]["customerPrice"]) == 0)
         call("POST", "/v1/appPriceSchedules", {"data": {"type": "appPriceSchedules", "relationships": {"app": c("apps", A), "baseTerritory": c("territories", "USA"), "manualPrices": {"data": [{"type": "appPrices", "id": "${free}"}]}}},
              "included": [{"type": "appPrices", "id": "${free}", "attributes": {"startDate": None}, "relationships": {"appPricePoint": c("appPricePoints", free["id"])}}]}, "price: free")
+    if call("GET", f"/v1/apps/{A}/appAvailabilityV2").get("_status"):
+        terr = [t["id"] for t in call("GET", "/v1/territories?limit=200")["data"]]
+        call("POST", "/v2/appAvailabilities", {"data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False}, "relationships": {"app": c("apps", A), "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": "${%s}" % t} for t in terr]}}},
+             "included": [{"type": "territoryAvailabilities", "id": "${%s}" % t, "attributes": {"available": t == "USA"}, "relationships": {"territory": c("territories", t)}} for t in terr]}, "available in the United States")
     # Newest processed build
     want = L["build"]
     for _ in range(40):

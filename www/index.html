@@ -44,6 +44,7 @@ body.splash header,body.splash .hud{display:none!important}
 .spl .title h1{font-size:clamp(40px,13vw,64px);margin-top:12vh;text-shadow:0 4px 0 #0c1a52}
 .spl .title .ai{width:min(40vw,160px);border-radius:34px;box-shadow:0 14px 36px #0007;animation:pop .7s ease 2.5s both}
 .spl .go{background:var(--red);color:#fff;font-weight:800;font-size:22px;padding:16px 48px;box-shadow:0 5px 0 #a3101f;animation:pulse 1.6s ease 3.4s infinite}
+.spl .lk{display:flex;gap:8px;margin-top:-10px}.spl .lk a{color:#fff;font-size:14px;padding:12px 16px;opacity:.9}
 .spl .pw{display:flex;align-items:center;gap:10px;font-size:13px;opacity:.9}.spl .pw img{width:44px;height:44px;border-radius:10px}
 @keyframes sout{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
 @keyframes sin{to{opacity:1}}
@@ -142,11 +143,6 @@ body.splash header,body.splash .hud{display:none!important}
 .flash{background:#fff;color:#0d1430;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:14px;font-weight:600;border-left:6px solid var(--red)}
 
 
-#ffw{position:fixed;top:8px;right:8px;z-index:60;background:#ffd84a;color:#14204a;font-weight:800;font-size:14px;border-radius:999px;padding:6px 12px;min-height:36px;box-shadow:0 3px 0 #b8941a}
-.ffw{position:fixed;inset:0;z-index:70;background:rgba(5,10,40,.6);display:grid;place-items:start center;overflow:auto;padding:56px 12px 24px}
-.ffp{background:var(--card);border-radius:18px;padding:14px;width:min(520px,100%)}
-.ffp h3{margin:10px 0 6px;font-size:14px;color:var(--mute)}.ffp h2{margin:0 0 4px;font-size:20px}
-.ffp .g{display:flex;flex-wrap:wrap;gap:6px}.ffp .g button{background:var(--soft);font-size:13.5px;font-weight:700;padding:7px 10px;min-height:36px}
 .avf{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--them);color:#fff;font-weight:800;font-size:15px;vertical-align:middle}.art .avf{width:96px;height:96px;font-size:34px}
 
 .regs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.reg{background:var(--card);border-radius:12px;padding:6px;text-align:center;font-size:12px}.reg .ic{width:44px;height:44px;margin:0 auto}.reg b{display:block;font-size:13px}.reg small{display:block;color:var(--mute);line-height:1.25}.reg .bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:4px 0}.reg .bar u{display:block;height:100%;background:var(--you);text-decoration:none}
@@ -199,7 +195,7 @@ body>header{padding-right:86px}
 body.splash #tick,#tick[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){#amb{display:none}#tick span{white-space:normal}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}#ffw{top:calc(8px + env(safe-area-inset-top))}body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:58;box-shadow:0 2px 8px #0004}.adbw,.ffw{padding-bottom:env(safe-area-inset-bottom)}
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:58;box-shadow:0 2px 8px #0004}.adbw{padding-bottom:env(safe-area-inset-bottom)}
 </style>
 </head>
 <body>
@@ -225,10 +221,10 @@ header p{margin:2px 0 0;font-size:13px;opacity:.85}
 <div class="app">
 <header>
 <img src="icons/app-icon.webp" alt="" style="width:52px;height:52px;border-radius:12px;flex:none">
-<div style="padding-right:78px"><h1>Ward to the White House</h1><p>Playable demo</p></div>
+<div style=""><h1>Ward to the White House</h1><p>From city council to the Oval Office</p></div>
 </header>
 <div class="hud" id="hud" hidden></div>
-<button id="ffw" data-ff="open" aria-label="Test shortcuts">⏩ Test</button><div id="ffo"></div>
+
 <div id="tick" hidden><b>NEWS</b><div><span></span></div></div>
 <main id="main" style="margin-top:14px"></main>
 </div>
@@ -1089,46 +1085,6 @@ function ticker(){const t=$('#tick');if(!t)return;const on=['plan','card','repor
  const items=[`${RC().title}: ${Math.max(0,WEEKS-S.week+1)} weeks to ${RC().fin||'Election Day'}`,lp!=null?`Latest poll: ${S.name} ${Math.round(lp)}%, ${os} ${100-Math.round(lp)}%`:`${os} and ${S.name} both say they\u2019re \u201cfocused on the voters\u201d`,`Weather: ${wxText()}`,isNat()?`${os} seen eating a corn dog with a fork`:`${os} spotted at chamber of commerce breakfast`,...(isNat()?NTICK:TICKF).slice(S.week%5,S.week%5+5)];
  const txt=items.join(' \u2022 ');if(txt===TICKT)return;TICKT=txt;const h=items.map(x=>esc(x)).join('<em>\u2605</em>');const sp=t.querySelector('span');sp.innerHTML=h+'<em>\u2605</em>'+h+'<em>\u2605</em>';sp.style.setProperty('--dur',Math.round(txt.length*0.28)+'s')}
 
-const FFCARDS=[['absent','Missed votes ad'],['vote1','Tough vote'],['countymap','36 counties'],['rec','Record ad'],['sick','Get sick'],['lep','Leprosy'],['mh','Mental health'],['omh','Opponent tip'],['comp','Workers\u2019 comp'],['dev','Developer bribe'],['donor','Big donor'],['scandal','Scandal'],['gaffe','Gaffe'],['flipflop','Flip-flop'],['callout','Opponent ad'],['profile','\u201cToo perfect\u201d']];
-function ffView(){return `<div class="ffw" data-ff="close"><div class="ffp"><h2>Test shortcuts</h2><p class="mute" style="margin:0">For testing only. Comes out before the App Store build.</p>
-<h3>Start</h3><div class="g"><button data-ff="quick">Quick start as Peter (D)</button><button data-ff="quickr">Quick start (R)</button><button data-ff="reset">Back to splash</button></div>
-<h3>Jump in this race</h3><div class="g">${[2,5,9,13,16].map(w=>`<button data-ff="wk" data-v="${w}">Week ${w}</button>`).join('')}<button data-ff="night">Election night</button><button data-ff="debate">Debate now</button></div>
-<h3>Jump to race</h3><div class="g"><button data-ff="race" data-v="council">City council</button><button data-ff="race" data-v="mayor">Mayor</button><button data-ff="race" data-v="house">State house</button><button data-ff="race" data-v="congress">Congress</button><button data-ff="race" data-v="governor">Governor</button><button data-ff="race" data-v="senate">U.S. Senate</button><button data-ff="race" data-v="nomination">Presidential primaries</button><button data-ff="race" data-v="president">President</button><button data-ff="platform">Take office (platform)</button><button data-ff="prim">Primary night</button></div>
-<h3>Presidency</h3><div class="g"><button data-ff="px" data-v="vp">VP call</button><button data-ff="px" data-v="lost">Cabinet path</button><button data-ff="px" data-v="conv">Convention</button><button data-ff="px" data-v="inaug">Inauguration</button><button data-ff="px" data-v="mid">Midterms</button><button data-ff="px" data-v="y4">Election year</button><button data-ff="px" data-v="reel">Reelection race</button><button data-ff="px" data-v="t2">Second term</button><button data-ff="px" data-v="foot">Nuclear football</button><button data-ff="px" data-v="fin">Two-term ending</button></div>
-<h3>Show a card now</h3><div class="g">${FFCARDS.map(([k,n])=>`<button data-ff="card" data-v="${k}">${n}</button>`).join('')}</div>
-<h3>Boost</h3><div class="g"><button data-ff="cash">+$10,000</button><button data-ff="en">Full energy</button><button data-ff="fam">Full family</button><button data-ff="lead">Big poll lead</button><button data-ff="trail">Way behind</button></div>
-<div style="margin-top:12px"><button class="sec" data-ff="close" style="width:100%">Close</button></div></div></div>`}
-function ffGo(g){const b=document.createElement('button');b.dataset.go=g;b.hidden=true;document.body.appendChild(b);b.click();b.remove()}
-function ffQuick(party){S={...fresh(),phase:'setup',name:'Peter',gen:S.gen||'m',snd:S.snd,party,bg:'biz',tips:{},b:{...PRESET[party]},bp:party,step:2};ffGo('start');ffGo('go')}
-function ffNeed(){if(['splash','setup'].includes(S.phase)||!S.m)ffQuick('D')}
-function ffAct(g,v){const o=$('#ffo');
- if(g==='open'){o.innerHTML=ffView();return}
- o.innerHTML='';if(g==='close')return;
- if(g==='quick')return ffQuick('D');if(g==='quickr')return ffQuick('R');
- if(g==='reset'){S={...fresh(),snd:S.snd};save();render();return}
- ffNeed();S.month=S.month||{start:{...S.m},big:null,best:null,worst:null};
- if(g==='wk'){S.week=+v;S.picks=[];S.queue=[];S.phase='plan';S.lastPoll=S.lastPoll??share();S.lastPollWk=S.week-1}
- if(g==='night'){if(S.office==='nomination'){const L=Object.values(CONT).filter(k=>!S.ct[k]);L.slice(0,-1).forEach(k=>{runContest(k)});S.week=13;runContest('rest')}else{S.week=WEEKS+1;S.phase=isNat()?'pnight':'night';if(isNat())presResult()}}
- if(g==='debate'){S.deb=newDebate();S.phase='debate'}
- if(g==='race'){if(v==='council'){const n=S.name,p=S.party;ffQuick(p);return}S.next=v;S.pmgr=S.pmgr||S.mgr||'straight';S.held={mayor:'council',house:'council',congress:'house',governor:'congress',senate:'congress',nomination:'governor',president:'governor',reelect:'president'}[v];if(RACES[v].nat&&S.mood==null)newMood();if(v==='president')S.mate=S.mate||'steady';startRace2();S.phase='plan'}
- if(g==='card'){if(v==='sick'||v==='lep'){const x=v==='lep'?ILLS.find(i=>i.k==='lep'):ILLS[Math.random()*(ILLS.length-1)|0];S.sick={...x,left:x.w-1};v='sick'}
-  if(v==='donor'){S.dn=Object.keys(DONORS).find(k=>DONORS[k].amt[S.office]>0)||Object.keys(DONORS)[0];S.rel[S.dn]=S.rel[S.dn]||3}
-  if(v==='callout'){S.co={k:'a2',w:S.week}}
-  if(v==='rec'){if(!S.record||!S.record.length)S.record=[{k:'jobs',st:'a',res:'fail'}];v='rec:'+S.record[0].k}
-  S.queue=[v,...(S.phase==='card'?S.queue:[])];S.phase='card'}
- if(g==='platform'){S.phase='platform';S.plat={}}
- if(g==='prim'){if(!RC().primary){S.next='house';S.pmgr=S.pmgr||'straight';startRace2()}S.week=8;S.picks=[];S.queue=[];S.primDone=false;S.phase='plan';S.flash='Run this week to reach primary night.'}
- if(g==='px'){const T=(q,t=1)=>{if(!S.wh)whStart();S.wh.t=t;S.wh.q=q;S.office='president';whQ();S.phase='oval'};if(S.mood==null)newMood();S.leadr=S.leadr||'nat2';
-  if(v==='vp'){S.office='governor';S.plat=S.plat||{wildfire:'a',water:'b',transit:'a'};vpCall();return}
-  if(v==='lost'){if(S.office!=='nomination'){S.next='nomination';S.pmgr=S.mgr||'straight';S.held='governor';startRace2()}S.del={you:300,nat1:120,nat2:480,nat3:60,nat4:40};lostNom();return}
-  if(v==='conv'){S.cv={};S.office='nomination';S.phase='conv'}if(v==='inaug'){S.office='president';S.wh=null;S.phase='inaug'}
-  if(v==='mid')T(8);if(v==='y4'){T(12);S.wh.run=null;S.wh.list=[S.wh.list[0]]}if(v==='t2')T(1,2);
-  if(v==='reel'){if(!S.wh)whStart();S.wh.run=1;S.next='reelect';S.pmgr=S.mgr||'straight';S.held='president';startRace2();S.phase='plan'}
-  if(v==='foot'){footStart();return}if(v==='fin'){if(!S.wh)whStart();S.wh.t=2;S.wh.q=16;finale('twoterm');return}}
- if(g==='cash')apply({funds:isNat()?500000:10000});if(g==='en')apply({en:100});if(g==='fam')apply({fam:100});
- if(g==='lead')apply({D:15,R:15,I:15,opp:-15});if(g==='trail')apply({D:-15,R:-15,I:-15,opp:15});
- save();render();window.scrollTo(0,0)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ff]');if(!b)return;if(b.classList.contains('ffw')&&e.target!==b)return;e.stopPropagation();ffAct(b.dataset.ff,b.dataset.v)},true);
 
 const MUS={theme:'music/01_main_theme.mp3',camp:'music/02_campaign_loop.mp3',tense:'music/03_tension_loop.mp3',win:'music/04_victory_sting.mp3',lose:'music/05_defeat_sting.mp3'};
 let MX=null,MB={},MCUR=null,MWANT=null,MSTING=false;
@@ -1141,7 +1097,7 @@ function mplay(k,loop,onend){const x=mctx();if(!x)return;mload(k).then(b=>{if(lo
 function music(k){MWANT=k;if(!MX||MSTING)return;if(!musOn()){mstop(.4);return}if(MCUR&&MCUR.k===k)return;mstop(1);if(k)mplay(k,true)}
 function sting(win){if(!MX||!musOn())return;MSTING=true;mstop(.4);mplay(win?'win':'lose',false,()=>{MSTING=false;MCUR=null;music(musFor())});setTimeout(()=>{if(MSTING){MSTING=false;music(musFor())}},12000)}
 document.addEventListener('pointerdown',()=>{if(!musOn())return;const x=mctx();if(!x)return;if(x.state==='suspended')x.resume();if(!MCUR&&!MSTING)music(musFor())},true);
-window.__S=()=>S;window.__share=()=>share();window.__RC=()=>RC();window.__REGF=()=>REGF();window.__mus=()=>({k:MCUR&&MCUR.k,st:MX&&MX.state,sting:MSTING,ph:S.phase,on:musOn(),loaded:Object.keys(MB)});
+
 document.addEventListener('visibilitychange',()=>{if(!MX)return;document.hidden?MX.suspend():MX.resume()});
 
 const REGSETS={dist:{sub:{n:'Portland suburbs',ic:'region-portland',w:.45,b:'D',d:'The most voters. Leans Democrat.'},valley:{n:'Mid-Valley',ic:'region-valley',w:.35,b:'I',d:'Salem and farm towns. The swing region.'},central:{n:'Central Oregon',ic:'region-central',w:.2,b:'R',d:'Bend and ranch country. Leans Republican.'}},
@@ -1628,7 +1584,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-st],[data-
  if(d.st){storyDo(d.st)}else if(d.wh!=null){whPick(+d.wh)}else if(d.cv){const [k,v]=d.cv.split(':');S.cv={...(S.cv||{}),[k]:v};const y=scrollY;render();window.scrollTo(0,y)}
  else if(d.rm2!=null){const F=S.ft,i=+d.rm2;if(i===F.loc)F.stage='got';else{const p=F.tried.slice(-1)[0],a=rd(i,F.loc);F.tried.push(i);F.msg=ROOMS[i][1]+' '+(a===1?'Dave’s earpiece crackles. You’re close.':p==null?'Dave shrugs.':a<rd(p,F.loc)?'Dave perks up a little. Warmer.':'Dave winces. Colder.')}save();render();window.scrollTo(0,0)}
  else if(PGO.includes(d.go)){presGo(d.go)}});
-window.__pres={presGo,storyDo,whPick,finale,vpCall,road,lostNom,whStart};
+
 const PC={D:'#1f4bd8',R:'#ef233c',I:'#8b3fd9'};
 function oppParty(){const l=(OPPS[S.office]||{}).lean;return l==='O'?S.party:l==='X'?(S.party==='R'?'D':'R'):l}
 function render(){
@@ -1708,7 +1664,7 @@ function costText(){const c=flipCost(S.nb);if(!c.moved.length)return 'No changes
 function splashView(){
  return `<div class="spl" data-go="skip"><div class="studio"><p>Powered by</p><img src="icons/orcritters-logo-v3.webp" alt="The Oregon Critter &amp; Travel Co. logo"><b>The Oregon Critter &amp; Travel Co.</b></div>
  <div class="title"><h1>Ward to the<br>White House</h1><img class="ai" src="icons/app-icon-lg.webp" alt="Ward to the White House app icon"><button class="go" data-go="play">Start game</button>${saved()?'<button class="sec" data-go="cont" style="max-width:260px;background:#fff3;color:#fff">Continue your campaign</button>':''}
- <div class="pw"><img src="icons/orcritters-logo-v3.webp" alt="">Powered by The Oregon Critter &amp; Travel Co.</div></div></div>`}
+ <div class="pw"><img src="icons/orcritters-logo-v3.webp" alt="">Powered by The Oregon Critter &amp; Travel Co.</div><div class="lk"><a href="https://www.orcritters.com/games/ward-to-the-white-house/ward-privacy" target="_blank" rel="noopener">Privacy</a><a href="https://www.orcritters.com/games/ward-to-the-white-house" target="_blank" rel="noopener">Support</a></div></div></div>`}
 function portrait(sz){const i=img(CAND[S.gen]);return i?i.replace('<img',`<img style="width:${sz}px;height:${sz}px"`):`<span class="av" style="width:${sz}px;height:${sz}px">${esc((S.name||'?').trim()[0]||'?').toUpperCase()}</span>`}
 function setupView(){
  if(S.step===2)return beliefsStep();
