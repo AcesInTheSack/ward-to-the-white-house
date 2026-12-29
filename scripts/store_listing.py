@@ -61,6 +61,10 @@ builds = call("GET", f"/v1/builds?filter[app]={A}&sort=-uploadedDate&limit=3")["
 
 
 def status():
+    global app, info, infoloc
+    app = call("GET", "/v1/apps/" + A)["data"]
+    info = call("GET", f"/v1/appInfos/{info['id']}")["data"]
+    infoloc = call("GET", f"/v1/appInfos/{info['id']}/appInfoLocalizations")["data"]
     print("app", app["attributes"].get("name"), "| rights", app["attributes"].get("contentRightsDeclaration"))
     print("info", {k: v for k, v in info["attributes"].items()})
     for x in infoloc:
@@ -118,7 +122,7 @@ if MODE == "draft":
             continue
         for old in call("GET", f"/v1/appScreenshotSets/{sid}/appScreenshots")["data"]:
             call("DELETE", f"/v1/appScreenshots/{old['id']}")
-        for f in sorted((ROOT / "store/screenshots").glob(pre + "_*.jpg")):
+        for f in sorted((ROOT / "store/shots").glob(pre + "_*.jpg")):
             raw = f.read_bytes()
             r = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots", "attributes": {"fileName": f.name, "fileSize": len(raw)}, "relationships": {"appScreenshotSet": c("appScreenshotSets", sid)}}})
             if "_status" in r:
@@ -148,6 +152,6 @@ if MODE == "draft":
         time.sleep(30)
     else:
         fails.append("build"); print("FAIL build not ready")
-    time.sleep(45)
+    time.sleep(90)
 status()
 print("FAILED:", fails or "nothing")
