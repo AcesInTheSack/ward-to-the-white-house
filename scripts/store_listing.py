@@ -86,6 +86,12 @@ def status():
         print("attached build", (b.get("data") or {}).get("attributes", {}).get("version"))
         r = (call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail").get("data") or {}).get("attributes", {})
         print("review fields set:", {k: bool(v) for k, v in r.items()})
+    for x in call("GET", f"/v1/reviewSubmissions?filter[app]={A}&limit=10").get("data", []):
+        print("review submissions", x["attributes"].get("state"), x["attributes"].get("submittedDate"))
+    for v in call("GET", f"/v1/apps/{A}/appStoreVersions?limit=10").get("data", []):
+        print("all versions", v["attributes"]["versionString"], v["attributes"].get("appVersionState"))
+    for b in call("GET", f"/v1/builds?filter[app]={A}&sort=-uploadedDate&limit=4&include=betaAppReviewSubmission").get("included", []):
+        print("testflight beta review", b["attributes"])
     for b in builds:
         print("build", b["attributes"]["version"], b["attributes"]["processingState"])
     p = call("GET", f"/v1/apps/{A}/appPriceSchedule")
