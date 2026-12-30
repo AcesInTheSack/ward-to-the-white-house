@@ -1590,6 +1590,104 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-st],[data-
  else if(d.rm2!=null){const F=S.ft,i=+d.rm2;if(i===F.loc)F.stage='got';else{const p=F.tried.slice(-1)[0],a=rd(i,F.loc);F.tried.push(i);F.msg=ROOMS[i][1]+' '+(a===1?'Dave’s earpiece crackles. You’re close.':p==null?'Dave shrugs.':a<rd(p,F.loc)?'Dave perks up a little. Warmer.':'Dave winces. Colder.')}save();render();window.scrollTo(0,0)}
  else if(PGO.includes(d.go)){presGo(d.go)}});
 
+/* ===== 1.1: YOUR PAST, AND MORE FOR CONGRESS ===== */
+CARDS.push(
+{id:'p_toga',past:1,tag:'Your past',art:'card-boom',h:'The toga photo',p:'A college photo of you is going around. You’re wearing a bedsheet and a traffic cone. The cone was city property.',c:[
+ {t:'“That’s me. I looked great.”',s:'Voters laugh, and the public works department doesn’t',fx:{integ:4,rec:4,cred:-3}},
+ {t:'Say it isn’t you',s:'It’s very clearly you',fx:{cred:2,integ:-8}},
+ {t:'Return the cone, with an apology',s:'It takes a morning and one very old cone',fx:{app:2,press:2,en:-6}}]},
+{id:'p_sheet',past:1,tag:'Your past',art:'card-phone',h:'A post from 2011',p:'Years ago you posted, “Nobody should hold office until they can fold a fitted sheet.” A reporter is at your door with a fitted sheet.',c:[
+ {t:'Try to fold it',s:'It ends up as a ball, on live TV',fx:{rec:5,I:2,cred:-3}},
+ {t:'“It was a joke.”',s:'It’s true, and it’s the boring answer',fx:{integ:2,rec:-2}},
+ {t:'Delete the post and say nothing',s:'Someone saved it. Someone always saves it.',fx:{en:3,press:-4}}]},
+{id:'p_clip',past:1,tag:'Your past',art:'card-hotmic',h:'Half of a sentence',p:'A clip shows you saying, “I would raise everyone’s taxes.” It cuts off before “...is what my opponent wants you to think.”',c:[
+ {t:'Post the full video',s:'It’s forty minutes long, and people watch nine seconds',fx:{integ:3,press:2,app:-2}},
+ {t:'Cut a clip of your opponent the same way',s:'It works, and now you both do it',fx:{opp:-4,integ:-6}},
+ {t:'Buy ads to explain it',s:'You’re paying to repeat it',fx:{app:3,funds:-1200}}]},
+{id:'p_year',past:1,tag:'Your past',art:'card-newspaper',h:'Most Likely to Be Indicted',p:'That’s what your high school yearbook voted you. It was a joke. The kid who wrote it is now a reporter, and she’d like a comment.',c:[
+ {t:'Pose with the yearbook',s:'It’s a charming photo with a bad caption',fx:{rec:4,press:3,cred:-3}},
+ {t:'“Not so far.”',s:'It gets a laugh, and it makes your lawyer nervous',fx:{I:3,cred:-2}},
+ {t:'Ask her not to run it',s:'Now it’s a bigger story',fx:{press:-5,fam:2}}]},
+{id:'p_band',past:1,tag:'Your past',art:'act-radio',h:'The band',p:'Your college band’s only album is online. Track four is called “I Hate Your Lawn,” and it’s about the suburbs.',c:[
+ {t:'Play it at your next event',s:'Young voters sing along, and lawn owners listen closely',fx:{rec:5,vol:2,I:-2}},
+ {t:'Apologize to lawns',s:'It’s oddly sincere',fx:{app:2,cred:-2}},
+ {t:'Blame the drummer',s:'The drummer votes here',fx:{integ:-4,party:1}}]},
+{id:'p_room',past:1,tag:'Your past',art:'card-mic',h:'Your old roommate is talking',p:'He’s doing interviews about your college years. He remembers everything, and some of it correctly.',c:[
+ {t:'Call him and catch up',s:'It takes a long dinner, but he calms down',fx:{press:3,en:-6}},
+ {t:'Correct him point by point',s:'You confirm more than you meant to',fx:{integ:4,app:-2}},
+ {t:'Say you barely knew him',s:'You lived together for three years',fx:{app:1,integ:-7}}]},
+{id:'p_review',past:1,tag:'Your past',art:'card-mug',h:'The one-star review',p:'In 2014 you wrote 900 angry words about a local diner’s hash browns. The diner is your next campaign stop.',c:[
+ {t:'Go, and order the hash browns',s:'They’re still not good, and everybody’s watching',fx:{rec:3,app:2,integ:-2}},
+ {t:'Apologize to the cook',s:'She remembers every word',fx:{integ:3,press:2,en:-4}},
+ {t:'Stand by the review',s:'Half the town agrees with you, quietly',fx:{cred:3,app:-3}}]},
+{id:'p_kara',past:1,tag:'Your past',art:'act-rally',h:'The karaoke video',p:'Someone found a video of you singing a power ballad at a cousin’s wedding. You miss every note, with your whole heart.',c:[
+ {t:'Sing it again at a fundraiser',s:'People pay you to stop',fx:{funds:1500,rec:3,cred:-4}},
+ {t:'Share it yourself',s:'It’s hard to embarrass someone who goes first',fx:{I:3,rec:3,press:-1,cred:-2}},
+ {t:'Ask your cousin to take it down',s:'Your cousin tells the whole family',fx:{cred:1,fam:-5}}]},
+{id:'p_letter',past:1,tag:'Your past',art:'act-mailers',h:'A letter to the editor',p:'When you were nineteen, you wrote to the paper saying the voting age should be 40. The paper just reprinted it.',c:[
+ {t:'“I was nineteen and wrong about everything.”',s:'Older voters liked the old idea',fx:{integ:4,vol:2,app:-2}},
+ {t:'Debate your nineteen-year-old self',s:'You win, barely',fx:{rec:4,en:-6}},
+ {t:'Say someone else wrote it',s:'It’s signed, in cursive',fx:{vol:1,integ:-7}}]},
+{id:'p_job',past:1,tag:'Your past',art:'card-movingboxes',h:'Fired from the mini-golf course',p:'Your first boss says he let you go at sixteen for closing the windmill hole “on principle.”',c:[
+ {t:'Explain the principle',s:'It was a safety issue, and it takes ten minutes to explain',fx:{integ:4,cred:-2}},
+ {t:'Hold a press event at the windmill',s:'Everyone plays a round, and you miss the putt',fx:{rec:5,press:2,en:-7}},
+ {t:'“I resigned.”',s:'He kept the paperwork',fx:{cred:1,integ:-6}}]},
+{id:'p_ex',past:1,tag:'Your past',art:'card-call',h:'Your ex has a bumper sticker',p:'It’s your opponent’s. A reporter noticed. Your ex says it’s “nothing personal,” twice.',c:[
+ {t:'Wish them well and move on',s:'It’s the grown-up answer, and it makes no news',fx:{integ:3,cred:2,rec:-2}},
+ {t:'Send over a yard sign with a bow on it',s:'It’s funny to everyone who isn’t at home with you',fx:{rec:4,I:2,fam:-5}},
+ {t:'“That explains a lot.”',s:'You regret it by dinner',fx:{party:2,app:-3}}]},
+{id:'p_costume',past:1,tag:'Your past',art:'card-flag',h:'You were the mascot',p:'It turns out you spent two years inside your college’s otter costume. There’s footage of the otter falling down some stairs.',c:[
+ {t:'Put the costume back on',s:'It still fits, and it still smells',fx:{rec:6,vol:2,cred:-5}},
+ {t:'Tell the story yourself',s:'You make it about getting back up',fx:{app:3,press:2,en:-5}},
+ {t:'Say you were “in athletics”',s:'It’s true, in a way',fx:{cred:2,integ:-4}}]},
+/* Congress and up */
+{id:'f_carpet',lv:'fed',tag:'Attack',art:'card-movingboxes',h:'“You’re not from here”',p:'Your opponent calls you a carpetbagger because you live eleven minutes outside your old neighborhood.',c:[
+ {t:'Name every high school in the district',s:'You forget one, and it’s the big one',fx:{rec:3,app:2,cred:-2}},
+ {t:'Walk reporters through your old street',s:'It takes the whole afternoon',fx:{press:4,app:2,en:-7}},
+ {t:'Ask where your opponent’s second home is',s:'It’s a fair question and a cheap shot',fx:{opp:-3,integ:-3}}]},
+{id:'f_earmark',lv:'fed',nogov:1,tag:'Issue',art:'policy-roads',h:'The bridge nobody asked for',p:'Leaders offer an earmark for a $40 million bridge back home. The two towns it connects aren’t speaking.',c:[
+ {t:'Take the bridge',s:'You get jobs, a ribbon, and a lot of jokes',fx:{app:4,rec:2,cred:-4}},
+ {t:'Turn it down',s:'Your party thinks you’re showing off',fx:{integ:5,party:-3}},
+ {t:'Ask to fix three old bridges instead',s:'It’s sensible, and it takes a week of meetings',fx:{cred:4,I:2,en:-8}}]},
+{id:'f_post',lv:'fed',nogov:1,tag:'Issue',art:'act-mailers',h:'They’re closing the post office',p:'A town of 300 is losing its post office. It’s also where people vote, gossip and pick up their pills.',c:[
+ {t:'Fight to keep it open',s:'300 people will never forget you',fx:{app:3,integ:2,en:-7}},
+ {t:'Offer a mail truck twice a week',s:'It’s practical, and nobody claps',fx:{cred:3,rec:-1}},
+ {t:'Say it’s out of your hands',s:'It’s honest, but it’s cold',fx:{en:3,app:-4}}]},
+{id:'f_call',lv:'fed',tag:'Party',art:'act-calltime',h:'Four hours a day',p:'The national party sends a schedule. It has four hours of fundraising calls a day, and “family” is listed as optional.',c:[
+ {t:'Follow the schedule',s:'The money’s great, and your ear hurts',fx:{funds:12000,en:-10,fam:-7}},
+ {t:'Do one hour a day',s:'They sigh loudly on the phone',fx:{funds:3000,party:-2}},
+ {t:'Post the schedule online',s:'Voters are horrified, and so is the party',fx:{I:4,press:3,party:-6}}]},
+{id:'f_map',lv:'fed',nogov:1,tag:'Rumor',art:'map-usa',h:'The shape of the district',p:'A leaked redistricting map would cut your best neighborhood in half. The new district looks like a lizard.',c:[
+ {t:'Put the lizard on a T-shirt',s:'The shirts sell out, and the mapmakers are offended',fx:{funds:3000,rec:3,party:-3}},
+ {t:'Sue',s:'It’s slow, and lawyers aren’t cheap',fx:{party:3,cred:2,funds:-4000}},
+ {t:'Start campaigning in the lizard’s tail',s:'New voters meet you, and old ones notice you left',fx:{I:3,app:-2,en:-4}}]},
+{id:'f_town',lv:'fed',tag:'Crowd',art:'act-townhall',h:'The town hall got loud',p:'You planned for 80 people. There are 600, and most of them have a sign.',c:[
+ {t:'Stay until the last question',s:'It ends at 1 a.m.',fx:{integ:4,cred:4,en:-11}},
+ {t:'Move it outside and use a megaphone',s:'It’s chaos, but it’s friendly chaos',fx:{rec:4,app:1,press:-2}},
+ {t:'Take written questions only',s:'They write some very short ones',fx:{en:3,app:-3,press:-2}}]},
+{id:'f_medic',lv:'fed',tag:'Issue',art:'policy-seniors',h:'A letter from Medicare',p:'A confusing letter makes thousands of seniors think they’ve lost their coverage. They haven’t. They’re calling you.',c:[
+ {t:'Set up a phone bank to explain it',s:'Your volunteers learn more than they wanted to',fx:{app:4,cred:2,vol:-2,en:-4}},
+ {t:'Blame whoever wrote the letter',s:'It feels good, and the phones keep ringing',fx:{party:3,cred:-3}},
+ {t:'Mail everyone a one-page answer',s:'It’s clear, and stamps add up',fx:{app:3,rec:2,funds:-3500}}]},
+{id:'f_consult',lv:'fed',tag:'Staff',art:'card-plane',h:'The consultant from Washington',p:'He flew in this morning, and he wants to change your slogan, your hair and the word “Oregon,” which he can’t pronounce.',c:[
+ {t:'Take the advice, but keep the hair',s:'The ads get better, and you sound like everyone else',fx:{rec:5,app:1,integ:-3,funds:-2500}},
+ {t:'Send him home',s:'The party already paid for his hotel',fx:{integ:3,I:2,party:-4}},
+ {t:'Teach him to say “Willamette” on camera',s:'It’s a hit, and he quits',fx:{rec:4,press:2,cred:-2}}]});
+Object.assign(ECHO,{
+ 'p_toga:1':[{g:0,h:'The second toga photo',p:'There’s another one. You’re facing the camera, holding a sign with your full name on it.',c:[{t:'“Okay. That one’s me.”',fx:{integ:4,cred:-3,rec:2}},{t:'Say it’s a different person with your name',fx:{party:1,integ:-8,cred:-4}}]}],
+ 'p_toga:2':[{g:1,h:'The cone is in a museum',p:'City Hall put your cone in the lobby, with a little plaque. Attendance is up.',c:[{t:'Visit the cone',fx:{rec:3,press:2,en:-3}},{t:'Let it have its moment',fx:{en:2,rec:1,app:-1}}]}],
+ 'p_sheet:0':[{g:1,h:'The sheet people',p:'A linen company wants you in an ad. The slogan is “Nobody can.”',c:[{t:'Do it, and give the money to a shelter',fx:{app:3,integ:2,cred:-2}},{t:'Say no thank you',fx:{cred:2,rec:-1}}]}],
+ 'p_sheet:2':[{g:0,h:'The screenshot',p:'The deleted post is back, now with the word DELETED across it in red.',c:[{t:'Laugh and repost it yourself',fx:{rec:3,integ:2,cred:-2}},{t:'Say your account was hacked in 2011',fx:{party:1,integ:-6}}]}],
+ 'p_clip:1':[{g:0,h:'They found your editing software',p:'A reporter shows how your clip was cut. The missing half makes your opponent look pretty reasonable.',c:[{t:'Take it down and apologize',fx:{integ:4,opp:2}},{t:'“Everybody does it.”',fx:{party:2,integ:-5,press:-3}}]}],
+ 'p_room:2':[{g:0,h:'Three years of rent checks',p:'Your roommate found the lease. Both of your names are on it, along with a chore wheel.',c:[{t:'Admit it and do the dishes on camera',fx:{rec:3,integ:3,cred:-3}},{t:'Say the lease is out of context',fx:{en:2,cred:-5}}]}],
+ 'p_review:1':[{g:1,h:'The hash browns are better',p:'The cook changed the recipe and named it after you. It’s the most popular thing on the menu.',c:[{t:'Hold your next event there',fx:{app:3,rec:2,funds:-500}},{t:'Leave a five-star review',fx:{press:2,integ:1,cred:-1}}]}],
+ 'p_letter:2':[{g:0,h:'A handwriting expert',p:'The paper hired one. She says it’s you, and she’d also like you to work on your lowercase r.',c:[{t:'Come clean',fx:{integ:4,cred:-3}},{t:'Question her credentials',fx:{party:1,press:-4,cred:-3}}]}],
+ 'p_job:2':[{g:0,h:'The paperwork',p:'Your old boss brought the form. Under “reason for leaving,” it says “the windmill.”',c:[{t:'Sign it, frame it, and hang it in the office',fx:{rec:3,integ:2,cred:-2}},{t:'Say sixteen-year-olds have a right to privacy',fx:{I:1,cred:-3}}]}],
+ 'p_costume:2':[{g:0,h:'The head of the otter',p:'Your opponent’s ad shows the otter falling, over and over, with the words “In athletics.”',c:[{t:'Show up to the next event with the otter',fx:{rec:4,app:1,cred:-3}},{t:'Demand they take the ad down',fx:{party:2,app:-3}}]}],
+ 'f_carpet:0':[{g:0,h:'You forgot Lincoln High',p:'The marching band from the school you left out is playing outside your office. They’re pretty good.',c:[{t:'Go out and conduct',fx:{rec:3,app:2,en:-4}},{t:'Close the window',fx:{en:2,app:-3}}]}],
+ 'f_earmark:0':[{g:0,h:'The bridge opens',p:'A national show does six minutes on your bridge. They counted eleven cars, and four of them were lost.',c:[{t:'Drive across it on the show',fx:{rec:4,cred:-3}},{t:'Explain the long-term plan',fx:{cred:2,app:-2}}]}],
+ 'f_earmark:2':[{g:1,h:'Three boring bridges',p:'The first repair finished early. A trucker sent you a thank-you note on the back of a weigh slip.',c:[{t:'Read the note at your next stop',fx:{app:3,rec:1,en:-3}},{t:'Write back and keep it private',fx:{integ:3,rec:-1}}]}],
+ 'f_post:0':[{g:1,h:'The post office stays',p:'It’s open three days a week now. They named the bulletin board after you.',c:[{t:'Go see the bulletin board',fx:{app:3,rec:2,en:-5}},{t:'Send a postcard',fx:{integ:2,press:1,rec:-1}}]}]});
 /* ===== WORDS TO KNOW ===== */
 const GLO=[
 ['levy','levy|levies','A property tax voters approve for one purpose, like parks or schools. It usually lasts a set number of years.'],
@@ -1614,6 +1712,11 @@ const GLO=[
 ['electoral votes','electoral votes?','Each state gets a set number of votes for president. Win a state and you usually get all of them. It takes 270 to win.'],
 ['midterms','midterms?','The elections halfway through a president’s term. Every House seat and about a third of the Senate are up for a vote.'],
 ['lame duck','lame duck','Someone who’s still in office but on the way out, so people start to ignore them.'],
+['earmark','earmarks?','Money a lawmaker puts into a big bill for one project back home.'],
+['carpetbagger','carpetbagger','An insult for someone who moves to a place mostly to run for office there.'],
+['redistricting','redistricting','Redrawing the lines that decide who votes in which district. It usually happens every ten years.'],
+['Medicare','Medicare','The government health insurance for people 65 and older, and some people with disabilities.'],
+['phone bank','phone bank','A room full of volunteers making calls for a campaign.'],
 ['clean bill','clean bill','A bill with nothing unrelated tucked inside it.'],
 ['costed plan','costed plan','A plan that says what each part would cost and who would pay.'],
 ['stump speech','stump speech','The standard speech a candidate gives again and again at every stop.'],
@@ -1861,12 +1964,13 @@ function endView(){
 }
 
 function draw(n){
- const lvl=RC().fed?'fed':'loc',deck=isNat()?CARDS.filter(c=>(c.lv==='nat'&&(!c.only||c.only===S.office))||NATCARD.includes(c.id)):CARDS.filter(c=>!c.off&&(!c.lv||c.lv===lvl)&&(!c.held||S.held)&&(!c.sw||RC().statewide)&&!(c.nogov&&S.office==='governor')).concat(BGCARDS[S.bg]?[BGCARDS[S.bg]]:[]);
+ const lvl=RC().fed?'fed':'loc',deck=isNat()?CARDS.filter(c=>(c.lv==='nat'&&(!c.only||c.only===S.office))||NATCARD.includes(c.id)||c.past):CARDS.filter(c=>!c.off&&(!c.lv||c.lv===lvl)&&(!c.held||S.held)&&(!c.sw||RC().statewide)&&!(c.nogov&&S.office==='governor')).concat(BGCARDS[S.bg]?[BGCARDS[S.bg]]:[]);
+ S.past=S.past||[];for(let i=deck.length;i--;)if(deck[i].past&&S.past.includes(deck[i].id))deck.splice(i,1);
  const pool=deck.filter(c=>!S.seen.includes(c.id));
  if(pool.length<n)S.seen=[];
  const p=deck.filter(c=>!S.seen.includes(c.id));
  const out=[];
- while(out.length<n&&p.length){const c=p.splice(Math.random()*p.length|0,1)[0];out.push(c.id);S.seen.push(c.id)}
+ while(out.length<n&&p.length){const c=p.splice(Math.random()*p.length|0,1)[0];if(c.past){if(out.some(x=>x.startsWith('p_'))||S.seen.filter(x=>x.startsWith('p_')).length>2)continue;S.past.push(c.id)}out.push(c.id);S.seen.push(c.id)}
  return out;
 }
 const byId=id=>id==='sick'?sickCard():id==='gaffe'?gaffeCard():id==='absent'?absentCard():id.startsWith('rival:')?rivalCard(id.slice(6)):id.startsWith('rec:')?recCard(id.slice(4)):id.startsWith('echo:')?echoCard(id):id==='debinv'?(RC().fed?{...DEBINV,p:isNat()?'Ninety minutes, live, on every network. Pruitt already said yes.':'A statewide TV station is hosting a candidate debate. Pruitt already said yes.'}:DEBINV):FAMCARDS.find(c=>c.id===id)||Object.values(BGCARDS).find(c=>c.id===id)||(id==='callout'?calloutCard():id==='attack'?attackCard():id==='donor'?donorCard():({absent:ABSENT,scripted:SCRIPTED,message:MESSAGE,quit:QUIT,leak:LEAK,answer:ANSWER,profile:PROFILE,gaffe:GAFFE,mh:MH,omh:OMH})[id]||FIXCARDS.find(c=>c.id===id)||(id==='flipflop'?FLIP:id==='scandal'?SCANDAL:id==='backfire'?BACKFIRE:id==='attack'?ATTACK:CARDS.find(c=>c.id===id)));
@@ -2068,7 +2172,7 @@ function pick(i){
   const fc=flipCost(nb),a=partyFx(S.b),z=partyFx(nb);apply({app:-fc.app*.6,integ:-fc.integ*.6});addB(diffB(z,a));fc.moved.forEach(k=>S.bt[k]=S.week);S.flips+=fc.moved.length;S.mflips+=2;S.b=nb;S.flash='You moved toward the party line. Hal is happy. Voters noticed the shift.'}
  if(o.nomoney)S.nomoney=4;
  if(o.hd)S.hnext+=o.hd;
- {const base=c.id.startsWith('echo:')?null:c.id+':'+i;if(base&&ECHO[base]&&Math.random()<(/^(mh|omh|comp|excl|printer|pushpoll|lobby|memo):/.test(base)?.75:.34))S.echo.push({w:S.week+1+(Math.random()*4|0),k:base,n:Math.random()*ECHO[base].length|0})}
+ {const base=c.id.startsWith('echo:')?null:c.id+':'+i;if(base&&ECHO[base]&&Math.random()<(/^(p_\w+|f_\w+|mh|omh|comp|excl|printer|pushpoll|lobby|memo):/.test(base)?.75:.34))S.echo.push({w:S.week+1+(Math.random()*4|0),k:base,n:Math.random()*ECHO[base].length|0})}
  if(c.id==='sick'&&S.sick){if(i===0&&S.sick.k!=='lep'){S.sick.left=Math.max(0,S.sick.left-1)}if(i===1&&S.sick.k!=='lep'){S.sick.left++}if(S.sick.done||S.sick.left<=0)S.sick=null}
  if(c.id==='mh'&&i<2)S.mhRest=2;
  if(c.id.startsWith('rival:')){const k=c.id.slice(6),v=S.rv[k],nm=RIV[k].n;
