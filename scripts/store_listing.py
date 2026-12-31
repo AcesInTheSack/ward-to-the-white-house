@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODE = (ROOT / ".store-request").read_text().split()[0]
 BASE = "https://api.appstoreconnect.apple.com"
 BUNDLE = "com.orcritters.wardtothewhitehouse"
-L = json.loads((ROOT / "store/listing.json").read_text()) if MODE == "draft" else {}
+L = json.loads((ROOT / "store/listing.json").read_text()) if MODE in ("draft", "notes") else {}
 fails = []
 
 
@@ -163,6 +163,10 @@ if MODE == "draft":
     else:
         fails.append("build"); print("FAIL build not ready")
     time.sleep(90)
+if MODE == "notes":
+    rd = call("GET", f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail")["data"]
+    patch("appStoreReviewDetails", rd["id"], {"notes": L["reviewNotes"]}, what="review notes")
+
 if MODE == "submit":
     c = lambda t, i: {"data": {"type": t, "id": i}}
     V = ver["id"]
