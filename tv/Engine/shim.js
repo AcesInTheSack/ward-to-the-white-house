@@ -119,6 +119,7 @@
       if (k.tag === 'input') { flush(); nodes.push(k); out.push(k.at.type === 'range' ? { t: 'slide', id: nodes.length - 1, v: +k.value, lo: +(k.at.min || 1), hi: +(k.at.max || 10), s: k.at['aria-label'] || '' } : { t: 'text', id: nodes.length - 1, s: k.value, sub: k.at.placeholder || '' }); continue; }
       if (k.tag === 'details') { continue; }
       if (/^h[1-4]$/.test(k.tag)) { flush(); const s = clean(txt(k)); if (s) out.push({ t: 'h', s, n: +k.tag[1], grp: cls(k, 'grp') }); continue; }
+      if (cls(k, 'yrs')) { flush(); const w = k.querySelector('.now'); out.push({ t: 'p', s: w ? clean(txt(w)) + ' of 4' : '', b: true }); continue; }
       if (cls(k, 'mgr')) { flush(); const im = k.querySelector('img'), b = k.querySelector('b'); out.push({ t: 'mgr', img: im ? pic(im) : null, s: b ? clean(txt(b)) : '', sub: clean(txt(k, x => x === b)) }); continue; }
       if (cls(k, 'tag')) { flush(); out.push({ t: 'tag', s: clean(txt(k)) }); continue; }
       if (cls(k, 'field')) { flush(); out.push({ t: 'h', s: clean(txt(k)), n: 3, grp: true }); continue; }
@@ -137,7 +138,13 @@
   }
   /* text before the first button sits on the left; headings that label a group of buttons, and everything after, go on the right */
   function split(all) {
-    const act = b => b.t === 'btn' || b.t === 'text' || b.t === 'slide'; let i = all.findIndex(act); if (i < 0) return { left: all, right: [] };
+    /* a minus, a number and a plus become one stepper */
+    for (let j = 0; j + 3 < all.length; j++) { const [a, m, v, p] = all.slice(j, j + 4); if (m.t === 'btn' && /^[−-]$/.test(m.s) && v.t === 'p' && p.t === 'btn' && p.s === '+') all.splice(j, 4, { t: 'step', s: a.s, val: v.s, lo: m.id, hi: p.id, off: m.off, on: p.off }); }
+    /* sound switches go last, so they never split a story from its choices */
+    const quiet = all.filter(b => b.t === 'btn' && ['mus', 'snd'].includes(b.key)); all = all.filter(b => !quiet.includes(b)); const r = split2(all); r.right.push(...quiet); return r;
+  }
+  function split2(all) {
+    const act = b => b.t === 'btn' || b.t === 'text' || b.t === 'slide' || b.t === 'step'; let i = all.findIndex(act); if (i < 0) return { left: all, right: [] };
     while (i > 0 && all[i - 1].t === 'h' && all[i - 1].grp) i--;
     const left = all.slice(0, i), right = all.slice(i); const keep = []; right.forEach((b, j) => { if (['img', 'paper', 'tiles', 'stats', 'ev', 'prec', 'bar'].includes(b.t)) left.push(b); else keep.push(b); }); return { left, right: keep };
   }
@@ -146,7 +153,7 @@
     const hud = doc.querySelector('#hud'), tick = doc.querySelector('#tick'), rs = doc.documentElement._st; let meters = [];
     if (hud && !hud.hidden) hud.querySelectorAll('.m').forEach(m => { const u = m.querySelector('u'), b = m.querySelector('b'); meters.push({ s: clean(txt(m, x => x.tag === 'b')), val: b ? clean(b.textContent) : '', pct: u ? pct(u) ?? -1 : -1 }); });
     const q = G.__tvScope(`({phase:S.phase,name:S.name,office:S.office,week:S.week,music:(()=>{try{return musOn()?musFor():''}catch(e){return ''}})(),m:S.m?{D:S.m.D,R:S.m.R,I:S.m.I,en:S.m.en,cred:S.m.cred,fam:S.m.fam,press:S.m.press,integ:S.m.integ,funds:S.m.funds,rec:S.m.rec,vol:S.m.vol}:null,weeks:typeof WEEKS==='undefined'?0:WEEKS,party:S.party||''})`);
-    return JSON.stringify({ ...q, hud: !!(hud && !hud.hidden), ticker: tick && !tick.hidden ? clean(tick.querySelector('span').textContent) : '', you: rs['--you'] || '#1f4bd8', them: rs['--them'] || '#d81f3a', overlay: over ? over.className.split(' ')[0] : '', left: sp.left, right: sp.right, words, meters });
+    return JSON.stringify({ ...q, hud: !!(hud && !hud.hidden), ticker: tick && !tick.hidden ? clean(tick.querySelector('span').textContent.replace(/★/g, ' ★ ')) : '', you: rs['--you'] || '#1f4bd8', them: rs['--them'] || '#d81f3a', overlay: over ? over.className.split(' ')[0] : '', left: sp.left, right: sp.right, words, meters });
   };
   G.tvTap = i => { const e = nodes[i]; if (!e || e.disabled) return false; fire('pointerdown', e); fire('click', e); return true; };
   G.tvSet = (i, v) => { const e = nodes[i]; if (!e) return false; e.value = v; fire('input', e); fire('change', e); return true; };

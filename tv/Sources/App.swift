@@ -38,7 +38,7 @@ struct Splash: View {
             Art(name: "app-icon-lg").frame(height: 400).clipShape(RoundedRectangle(cornerRadius: 60))
             Text("Ward to the White House").font(.system(size: 84, weight: .black)).foregroundStyle(.white)
             Text("From city council to the Oval Office").font(.system(size: 34)).foregroundStyle(.white.opacity(0.85))
-            HStack(spacing: 40) { ForEach(s.right.filter { $0.t == "btn" && !$0.key.isEmpty }, id: \.id) { b in Choice(b: b, you: .bad).frame(width: 560) } }
+            HStack(spacing: 40) { ForEach(s.right.filter { $0.t == "btn" && !$0.key.isEmpty }, id: \.id) { b in Choice(b: { var x = b; x.big = true; return x }(), you: .bad).frame(width: 560) } }
             HStack(spacing: 16) { Art(name: "orcritters-logo-v3").frame(height: 64); Text("Powered by The Oregon Critter & Travel Co.").font(.system(size: 26)).foregroundStyle(.white.opacity(0.85)) }
         }
     }
@@ -70,10 +70,12 @@ struct Bar: View { let pct: Double; let color: Color; var body: some View { Geom
 struct Page: View {
     @EnvironmentObject var g: Engine; let s: Screen
     @FocusState private var focus: Int?
+    /// On long pages the main button stays on screen under the list.
+    var pinned: [Block] { s.right.count > 8 ? s.right.filter { $0.t == "btn" && $0.big } : [] }
     /// Runs of buttons become grids; headings and notes sit between them.
     var groups: [(Int, [Block])] {
         var o: [(Int, [Block])] = []
-        for b in s.right { if b.t == "btn", let l = o.last, l.1[0].t == "btn", l.1[0].big == b.big { o[o.count - 1].1.append(b) } else { o.append((o.count, [b])) } }
+        let pins = Set(pinned.map(\.id)); for b in s.right where !(b.t == "btn" && pins.contains(b.id)) { if b.t == "btn", let l = o.last, l.1[0].t == "btn", l.1[0].big == b.big { o[o.count - 1].1.append(b) } else { o.append((o.count, [b])) } }
         return o
     }
     var body: some View {
@@ -84,6 +86,7 @@ struct Page: View {
             }
             .padding(34).frame(maxWidth: solo ? 1200 : .infinity, maxHeight: .infinity, alignment: .top).background(.white).clipShape(RoundedRectangle(cornerRadius: 34))
             if !solo {
+                VStack(spacing: 14) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         ForEach(groups, id: \.0) { _, bs in
@@ -92,12 +95,14 @@ struct Page: View {
                                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: two ? 2 : 1), spacing: 18) {
                                     ForEach(bs, id: \.id) { b in Choice(b: b, you: you).focused($focus, equals: b.id) }
                                 }
-                            } else if bs[0].t == "slide" { Slide(b: bs[0], you: you) } else if bs[0].t == "text" { NameField(b: bs[0]) } else {
+                            } else if bs[0].t == "slide" { Slide(b: bs[0], you: you) } else if bs[0].t == "step" { Stepper2(b: bs[0]) } else if bs[0].t == "text" { NameField(b: bs[0]) } else {
                                 Text(bs[0].s).font(.system(size: bs[0].t == "h" ? 32 : 26, weight: bs[0].t == "h" ? .heavy : .regular)).foregroundStyle(.white).padding(.top, bs[0].t == "h" ? 10 : 0)
                             }
                         }
                     }.padding(.horizontal, 22).padding(.vertical, 26)
-                }.frame(maxWidth: .infinity).focusSection()
+                }.focusSection()
+                if !pinned.isEmpty { HStack(spacing: 18) { ForEach(pinned, id: \.id) { b in Choice(b: b, you: you).focused($focus, equals: b.id) } }.padding(.horizontal, 22).focusSection() }
+                }.frame(maxWidth: .infinity)
             }
         }
         .onAppear { focus = s.right.first { $0.t == "btn" && !$0.off }?.id }
@@ -183,6 +188,15 @@ struct Slide: View {
         HStack(spacing: 20) {
             Button("−") { g.set(b.id, "\(Int(max(b.lo, b.v - 1)))") }.buttonStyle(Pill()); Bar(pct: (b.v - b.lo) / max(1, b.hi - b.lo) * 100, color: Color(hex: "#ffd84a")).frame(height: 18); Button("+") { g.set(b.id, "\(Int(min(b.hi, b.v + 1)))") }.buttonStyle(Pill())
             Text("\(Int(b.v))").font(.system(size: 34, weight: .black)).foregroundStyle(.white).frame(width: 60)
+        }.focusSection()
+    }
+}
+struct Stepper2: View {
+    @EnvironmentObject var g: Engine; let b: Block
+    var body: some View {
+        HStack(spacing: 18) {
+            Text(b.s).font(.system(size: 26, weight: .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            Button("−") { g.tap(Int(b.lo)) }.buttonStyle(Pill()).disabled(b.off); Text(b.val).font(.system(size: 34, weight: .black)).foregroundStyle(.white).frame(width: 60); Button("+") { g.tap(Int(b.hi)) }.buttonStyle(Pill()).disabled(b.on)
         }.focusSection()
     }
 }

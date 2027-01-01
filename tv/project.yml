@@ -11,3 +11,13 @@ targets:
       - { path: ../www/icons, type: folder, buildPhase: resources }
       - { path: ../www/music, type: folder, buildPhase: resources }
     settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.orcritters.wardtothewhitehouse, GENERATE_INFOPLIST_FILE: YES, INFOPLIST_KEY_CFBundleDisplayName: "Ward to WH", INFOPLIST_KEY_UILaunchScreen_Generation: YES, ASSETCATALOG_COMPILER_APPICON_NAME: "" } }
+  WardTVUITests:
+    type: bundle.ui-testing
+    platform: tvOS
+    sources: [UITests]
+    dependencies: [{ target: WardTV }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: com.orcritters.wardtothewhitehouse.uitests, TEST_TARGET_NAME: WardTV } }
+schemes:
+  WardTV:
+    build: { targets: { WardTV: all, WardTVUITests: [test] } }
+    test: { targets: [WardTVUITests] }
