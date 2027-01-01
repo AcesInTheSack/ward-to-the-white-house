@@ -2289,7 +2289,7 @@ document.addEventListener('click',e=>{
  if(g==='play'){S.phase='setup';render();window.scrollTo(0,0)}
  if(g==='cont'){const d=saved();if(d){S=migrate({...fresh(),...d});LM=null;render();window.scrollTo(0,0)}}
  if(g==='go'){S.preStart=null;S.phase='plan';save();render();window.scrollTo(0,0)}
- if(g==='cards'){const go=()=>{document.querySelector('.dealo')?.remove();S.phase='card';save();render();window.scrollTo(0,0)};
+ if(g==='cards'){const go=()=>{document.querySelector('.dealo')?.remove();if(S.phase!=='recap')return;S.phase='card';save();render();window.scrollTo(0,0)};
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return go();
   const n=S.queue.length,step=260;
   document.body.insertAdjacentHTML('beforeend',`<div class="dealo" data-go="dealskip"><div><div class="deck"><div class="cb s2"></div><div class="cb s1"></div>${Array.from({length:n},(_,i)=>`<div class="cb fly" style="--x:${(i-(n-1)/2)*70}px;--y:240px;--r:${(i-(n-1)/2)*9}deg;animation-delay:${i*step}ms"></div>`).join('')}<div class="cb"></div></div><b>Week ${S.week}: ${n} card${n>1?'s':''}</b></div></div>`);
