@@ -22,16 +22,16 @@ jobs:
         run: |
           D=$(xcrun simctl list devices available | grep -i "apple tv 4k" | head -1 | grep -oE "[0-9A-F-]{36}"); [ -z "$D" ] && D=$(xcrun simctl list devices available | grep -i "apple tv" | head -1 | grep -oE "[0-9A-F-]{36}")
           xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null; sleep 75; xcrun simctl install $D /tmp/dd/Build/Products/Debug-appletvsimulator/WardTV.app; mkdir -p shots
-          for s in splash setup plan card levy news debate night oval map; do
+          for s in map splash setup plan card levy news debate night oval; do
             xcrun simctl launch --terminate-running-process --console-pty $D com.orcritters.wardtothewhitehouse -demo $s > shots/$s.log 2>&1 & sleep 14
             xcrun simctl io $D screenshot --type=jpeg shots/$s.jpg >/dev/null 2>&1; done
-          grep -hE "ERROR" shots/*.log | sort | uniq -c | head -20 || true; ls -la shots
+          cat shots/map.log | tail -20; for f in $(ls -t ~/Library/Logs/DiagnosticReports/WardTV* 2>/dev/null | head -1); do grep -E '"(type|signal|asi|symbol)"|Fatal|WardTV' "$f" | head -40 | cut -c1-400; done; grep -hE "ERROR" shots/*.log | sort | uniq -c | head -20 || true; ls -la shots
       - name: Play with the remote
         working-directory: tv
         run: |
           D=$(xcrun simctl list devices booted | grep -oE "[0-9A-F-]{36}" | head -1)
           xcodebuild test -project WardTV.xcodeproj -scheme WardTV -destination "id=$D" -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO -resultBundlePath /tmp/r.xcresult 2>&1 | grep -E "error:|REMOTE|Test Case|\*\*|ERROR" | cut -c1-300 | tail -40
-          xcrun simctl io $D screenshot --type=jpeg ../shots/remote.jpg
+          xcrun simctl launch $D com.orcritters.wardtothewhitehouse; sleep 8; xcrun simctl io $D screenshot --type=jpeg ../shots/remote.jpg
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: tv-shots, path: shots }

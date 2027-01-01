@@ -91,7 +91,7 @@ struct Page: View {
                     VStack(alignment: .leading, spacing: 18) {
                         ForEach(groups, id: \.0) { _, bs in
                             if bs[0].t == "btn" {
-                                let two = bs.count > 4 || (bs.count > 1 && bs.allSatisfy { $0.sub.isEmpty && $0.s.count < 22 && $0.chips.isEmpty })
+                                let two = bs.count > 5 || (bs.count > 4 && bs.allSatisfy { $0.img != nil }) || (bs.count > 1 && bs.allSatisfy { $0.sub.isEmpty && $0.s.count < 22 && $0.chips.isEmpty })
                                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: two ? 2 : 1), spacing: 18) {
                                     ForEach(bs, id: \.id) { b in Choice(b: b, you: you).focused($focus, equals: b.id) }
                                 }
@@ -125,7 +125,7 @@ struct Left: View {
         case "h": Text(b.s).font(.system(size: b.n <= 2 ? 48 : 32, weight: .black)).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
         case "p": Text(b.s).font(.system(size: b.mute ? 26 : 31, weight: b.b ? .bold : .regular)).foregroundStyle(b.mute ? Color.mute : Color.ink).fixedSize(horizontal: false, vertical: true)
         case "tag": Text(b.s).font(.system(size: 24, weight: .heavy)).foregroundStyle(.white).padding(.horizontal, 18).padding(.vertical, 6).background(Color.bad).clipShape(Capsule())
-        case "img": if let n = b.img ?? (b.s.isEmpty ? nil : b.s) { Art(name: n).frame(height: 210).frame(maxWidth: .infinity).padding(10).background(Color.soft).clipShape(RoundedRectangle(cornerRadius: 24)) }
+        case "img": if let n = b.img ?? (b.s.isEmpty ? nil : b.s) { Art(name: n).frame(height: s.left.count > 7 || s.left.filter { $0.t == "img" }.count > 1 ? 140 : 230).frame(maxWidth: .infinity).padding(10).background(Color.soft).clipShape(RoundedRectangle(cornerRadius: 24)) }
         case "mgr": HStack(alignment: .top, spacing: 18) { if let n = b.img { Art(name: n).frame(width: 84, height: 84).background(Color.soft).clipShape(Circle()) }; VStack(alignment: .leading, spacing: 4) { Text(b.s).font(.system(size: 26, weight: .bold)); Text(b.sub).font(.system(size: 25)).lineLimit(4) }.foregroundStyle(Color.ink) }
         case "bar": HStack(spacing: 18) { Text(b.s).lineLimit(1).frame(width: 220, alignment: .leading); Bar(pct: b.pct, color: b.c == "you" ? you : them).frame(height: 30); Text(b.val).frame(width: 110, alignment: .trailing) }.font(.system(size: 28, weight: .bold)).foregroundStyle(Color.ink)
         case "prec": HStack(spacing: 8) { ForEach(Array(b.marks.enumerated()), id: \.offset) { _, m in RoundedRectangle(cornerRadius: 8).fill(m > 0 ? you : m < 0 ? them : Color(hex: "#d9dff2")).frame(height: 44) } }
@@ -134,6 +134,8 @@ struct Left: View {
         case "chips": Chips(chips: b.chips)
         case "stats": LazyVGrid(columns: [GridItem(.flexible(), spacing: 26), GridItem(.flexible())], spacing: 14) { ForEach(Array(b.cells.enumerated()), id: \.offset) { _, c in VStack(spacing: 5) { HStack { Text(c.s ?? "").lineLimit(1); Spacer(); Text(c.val ?? "").fontWeight(.heavy); if let d = c.d, !d.isEmpty { Text(d).fontWeight(.heavy).foregroundStyle(d.hasPrefix("+") ? Color.good : Color.bad) } }.font(.system(size: 26)); if let p = c.pct, p >= 0 { Bar(pct: p, color: p < 30 ? .bad : p < 50 ? .orange : .good).frame(height: 9) } } } }.foregroundStyle(Color.ink)
         case "tiles": LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: b.kind == "car" ? 1 : b.cells.count > 4 ? 4 : max(1, b.cells.count)), spacing: 14) { ForEach(Array(b.cells.enumerated()), id: \.offset) { _, c in VStack(spacing: 3) { if let n = c.img { Art(name: n).frame(height: 84) }; Text(c.s ?? "").font(.system(size: 24, weight: .bold)); Text(c.sub ?? "").font(.system(size: 21)).foregroundStyle((c.c ?? 0) == 0 ? Color.mute : .white) }.multilineTextAlignment(.center).foregroundStyle((c.c ?? 0) == 0 ? Color.ink : .white).frame(maxWidth: .infinity).padding(10).background((c.c ?? 0) > 0 ? you : (c.c ?? 0) < 0 ? them : Color.soft).clipShape(RoundedRectangle(cornerRadius: 18)) } }
+        case "step": Stepper2(b: b, ink: .ink)
+        case "btn": Choice(b: b, you: you)
         case "paper": Paper(b: b)
         default: EmptyView()
         }
@@ -192,15 +194,15 @@ struct Slide: View {
     }
 }
 struct Stepper2: View {
-    @EnvironmentObject var g: Engine; let b: Block
+    @EnvironmentObject var g: Engine; let b: Block; var ink = Color.white
     var body: some View {
         HStack(spacing: 18) {
-            Text(b.s).font(.system(size: 26, weight: .semibold)).foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
-            Button("−") { g.tap(Int(b.lo)) }.buttonStyle(Pill()).disabled(b.off); Text(b.val).font(.system(size: 34, weight: .black)).foregroundStyle(.white).frame(width: 60); Button("+") { g.tap(Int(b.hi)) }.buttonStyle(Pill()).disabled(b.on)
+            Text(b.s).font(.system(size: 26, weight: .semibold)).foregroundStyle(ink).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
+            Button("−") { g.tap(Int(b.lo)) }.buttonStyle(Pill()).disabled(b.off); Text(b.val).font(.system(size: 34, weight: .black)).foregroundStyle(ink).frame(width: 60); Button("+") { g.tap(Int(b.hi)) }.buttonStyle(Pill()).disabled(b.on)
         }.focusSection()
     }
 }
 struct NameField: View {
     @EnvironmentObject var g: Engine; let b: Block; @State private var t = ""
-    var body: some View { TextField(b.sub.isEmpty ? "Name" : b.sub, text: $t).onAppear { t = b.s }.onChange(of: t) { _, v in g.set(b.id, v) } }
+    var body: some View { TextField(b.sub.isEmpty ? "Name" : b.sub, text: $t).environment(\.colorScheme, .dark).onAppear { t = b.s }.onChange(of: t) { _, v in g.set(b.id, v) } }
 }

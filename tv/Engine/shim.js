@@ -141,7 +141,11 @@
     /* a minus, a number and a plus become one stepper */
     for (let j = 0; j + 3 < all.length; j++) { const [a, m, v, p] = all.slice(j, j + 4); if (m.t === 'btn' && /^[−-]$/.test(m.s) && v.t === 'p' && p.t === 'btn' && p.s === '+') all.splice(j, 4, { t: 'step', s: a.s, val: v.s, lo: m.id, hi: p.id, off: m.off, on: p.off }); }
     /* sound switches go last, so they never split a story from its choices */
-    const quiet = all.filter(b => b.t === 'btn' && ['mus', 'snd'].includes(b.key)); all = all.filter(b => !quiet.includes(b)); const r = split2(all); r.right.push(...quiet); return r;
+    const quiet = all.filter(b => b.t === 'btn' && ['mus', 'snd'].includes(b.key)); all = all.filter(b => !quiet.includes(b)); const r = split2(all.filter(b => b.s !== 'app-icon')); r.right.push(...quiet);
+    /* scoreboard after the story; volunteers beside the week plan */
+    const st = r.left.findIndex(b => b.t === 'stats'); if (st >= 0 && r.left.slice(st + 1).some(b => b.t === 'h')) r.left.push(r.left.splice(st, 1)[0]);
+    const a = r.right.findIndex(b => b.t === 'step'); if (a > 0 && r.right.some(b => b.key === 'week')) { let z = r.right.length - 1; while (r.right[z].t !== 'step') z--; const from = r.right[a - 1].t === 'p' ? a - 1 : a; let to = z + 1; if (r.right[to] && /evenly/i.test(r.right[to].s)) to++; r.left.push(...r.right.splice(from, to - from)); }
+    return r;
   }
   function split2(all) {
     const act = b => b.t === 'btn' || b.t === 'text' || b.t === 'slide' || b.t === 'step'; let i = all.findIndex(act); if (i < 0) return { left: all, right: [] };
