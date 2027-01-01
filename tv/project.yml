@@ -1,0 +1,13 @@
+name: WardTV
+options: { bundleIdPrefix: com.orcritters, deploymentTarget: { tvOS: "17.0" } }
+settings: { base: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1", TARGETED_DEVICE_FAMILY: "3" } }
+targets:
+  WardTV:
+    type: application
+    platform: tvOS
+    sources:
+      - Sources
+      - { path: Engine, type: folder, buildPhase: resources }
+      - { path: ../www/icons, type: folder, buildPhase: resources }
+      - { path: ../www/music, type: folder, buildPhase: resources }
+    settings: { base: { PRODUCT_BUNDLE_IDENTIFIER: com.orcritters.wardtothewhitehouse, GENERATE_INFOPLIST_FILE: YES, INFOPLIST_KEY_CFBundleDisplayName: "Ward to WH", INFOPLIST_KEY_UILaunchScreen_Generation: YES, ASSETCATALOG_COMPILER_APPICON_NAME: "" } }

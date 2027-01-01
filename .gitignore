@@ -8,3 +8,4 @@ attachments
 .env
 .env.*
 *.log
+tv/WardTV.xcodeproj

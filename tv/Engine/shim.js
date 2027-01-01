@@ -106,8 +106,8 @@
   function button(e) {
     nodes.push(e); const im = e.querySelector('img'), arr = e.querySelector('.arr'), small = e.querySelectorAll('small').filter(x => !(arr && x.closest('.arr')));
     const isArr = k => cls(k, 'arr') || k.tag === 'small' || k.tag === 'em', chips = arr ? arr.querySelectorAll('i').map(i => ({ s: clean(i.textContent), c: cls(i, 'g') ? 1 : cls(i, 'b') ? -1 : 0 })) : [];
-    const em = e.querySelector('em');
-    return { t: 'btn', id: nodes.length - 1, s: clean(txt(e, isArr)) || e.at['aria-label'] || '', sub: small.map(x => clean(txt(x))).filter(Boolean).join(' · '), note: em ? clean(em.textContent) : '', chips, img: im ? pic(im) : null, on: e.at['aria-pressed'] === 'true' || cls(e, 'on') || cls(e, 'sel'), off: e.disabled, big: cls(e, 'big'), sec: cls(e, 'sec') || cls(e, 'chip'), rec: !!e.querySelector('.rec') || cls(e, 'rec'), key: e.at['data-go'] || '' };
+    const em = e.querySelector('em'), B = e.querySelector('b'); let ttl = clean(txt(e, isArr)), more = ''; if (B && !isArr(B)) { ttl = clean(txt(B)); more = clean(txt(e, k => k === B || isArr(k))); }
+    return { t: 'btn', id: nodes.length - 1, s: ttl || e.at['aria-label'] || '', sub: small.map(x => clean(txt(x))).concat(more).filter(Boolean).join(' · '), note: em ? clean(em.textContent) : '', chips, img: im ? pic(im) : null, on: e.at['aria-pressed'] === 'true' || cls(e, 'on') || cls(e, 'sel'), off: e.disabled, big: cls(e, 'big'), sec: cls(e, 'sec') || cls(e, 'chip'), rec: !!e.querySelector('.rec') || cls(e, 'rec'), key: e.at['data-go'] || '' };
   }
   function walk(e, out) {
     let run = ''; const flush = () => { const s = clean(run); run = ''; if (s) out.push({ t: 'p', s, mute: cls(e, 'mute') || e.tag === 'small', b: e.tag === 'b' }); };
@@ -119,6 +119,7 @@
       if (k.tag === 'input') { flush(); nodes.push(k); out.push(k.at.type === 'range' ? { t: 'slide', id: nodes.length - 1, v: +k.value, lo: +(k.at.min || 1), hi: +(k.at.max || 10), s: k.at['aria-label'] || '' } : { t: 'text', id: nodes.length - 1, s: k.value, sub: k.at.placeholder || '' }); continue; }
       if (k.tag === 'details') { continue; }
       if (/^h[1-4]$/.test(k.tag)) { flush(); const s = clean(txt(k)); if (s) out.push({ t: 'h', s, n: +k.tag[1], grp: cls(k, 'grp') }); continue; }
+      if (cls(k, 'mgr')) { flush(); const im = k.querySelector('img'), b = k.querySelector('b'); out.push({ t: 'mgr', img: im ? pic(im) : null, s: b ? clean(txt(b)) : '', sub: clean(txt(k, x => x === b)) }); continue; }
       if (cls(k, 'tag')) { flush(); out.push({ t: 'tag', s: clean(txt(k)) }); continue; }
       if (cls(k, 'field')) { flush(); out.push({ t: 'h', s: clean(txt(k)), n: 3, grp: true }); continue; }
       if (cls(k, 'row')) { flush(); const u = k.querySelector('u'), sp = k.children.filter(x => x.tag === 'span'); out.push({ t: 'bar', s: clean(sp[0]?.textContent || ''), val: clean(sp[sp.length - 1]?.textContent || ''), pct: u ? pct(u) ?? 0 : 0, c: cls(k, 'you') ? 'you' : 'them' }); continue; }
@@ -141,7 +142,7 @@
     const left = all.slice(0, i), right = all.slice(i); const keep = []; right.forEach((b, j) => { if (['img', 'paper', 'tiles', 'stats', 'ev', 'prec', 'bar'].includes(b.t)) left.push(b); else keep.push(b); }); return { left, right: keep };
   }
   G.tvScreen = () => {
-    nodes = []; const over = ['.gwo', '.pop', '.dosw', '.adbw'].map(s => doc.querySelector(s)).find(Boolean), host = over || doc.querySelector('#main'), all = []; all._words = []; walk(host, all); const words = all._words, sp = split(all);
+    nodes = []; const over = ['.gwo', '.dealo', '.pop', '.dosw', '.adbw'].map(s => doc.querySelector(s)).find(Boolean), host = over || doc.querySelector('#main'), all = []; all._words = []; walk(host, all); const words = all._words, sp = split(all);
     const hud = doc.querySelector('#hud'), tick = doc.querySelector('#tick'), rs = doc.documentElement._st; let meters = [];
     if (hud && !hud.hidden) hud.querySelectorAll('.m').forEach(m => { const u = m.querySelector('u'), b = m.querySelector('b'); meters.push({ s: clean(txt(m, x => x.tag === 'b')), val: b ? clean(b.textContent) : '', pct: u ? pct(u) ?? -1 : -1 }); });
     const q = G.__tvScope(`({phase:S.phase,name:S.name,office:S.office,week:S.week,music:(()=>{try{return musOn()?musFor():''}catch(e){return ''}})(),m:S.m?{D:S.m.D,R:S.m.R,I:S.m.I,en:S.m.en,cred:S.m.cred,fam:S.m.fam,press:S.m.press,integ:S.m.integ,funds:S.m.funds,rec:S.m.rec,vol:S.m.vol}:null,weeks:typeof WEEKS==='undefined'?0:WEEKS,party:S.party||''})`);

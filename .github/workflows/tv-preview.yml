@@ -1,0 +1,30 @@
+name: TV preview
+on:
+  push:
+    branches: [tvos]
+jobs:
+  preview:
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          curl -sSL -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip && unzip -q /tmp/xg.zip -d /tmp/xg
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_2*.app | sort -V | tail -1)"; xcodebuild -version; xcrun simctl list runtimes | grep -i tvos || true; xcrun simctl list devices available | grep -i "apple tv" || true
+      - name: Build
+        working-directory: tv
+        run: |
+          /tmp/xg/xcodegen/bin/xcodegen generate
+          xcodebuild -project WardTV.xcodeproj -scheme WardTV -sdk appletvsimulator -configuration Debug -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning: unre|BUILD|\*\*" | head -60
+          test -d /tmp/dd/Build/Products/Debug-appletvsimulator/WardTV.app
+      - name: Screenshots
+        run: |
+          D=$(xcrun simctl list devices available | grep -i "apple tv 4k" | head -1 | grep -oE "[0-9A-F-]{36}"); [ -z "$D" ] && D=$(xcrun simctl list devices available | grep -i "apple tv" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot $D; xcrun simctl bootstatus $D -b >/dev/null; xcrun simctl install $D /tmp/dd/Build/Products/Debug-appletvsimulator/WardTV.app; mkdir -p shots
+          for s in splash setup plan card levy news debate night oval map; do
+            xcrun simctl launch --terminate-running-process --console-pty $D com.orcritters.wardtothewhitehouse -demo $s > shots/$s.log 2>&1 & sleep 14
+            xcrun simctl io $D screenshot --type=jpeg shots/$s.jpg >/dev/null 2>&1; done
+          grep -hE "ERROR" shots/*.log | sort | uniq -c | head -20 || true; ls -la shots
+      - uses: actions/upload-artifact@v4
+        with: { name: tv-shots, path: shots }
