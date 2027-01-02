@@ -1042,7 +1042,7 @@ const poolF=()=>Math.pow(Math.max(0,S.pool)/(POOL[S.office]||30000),.6);
 const tier=q=>q<.22?0:q>.8?2:1;
 const pickLine=(id,t)=>{const a=LINES[id][t];S.usedL=S.usedL||{};const key=id+t,u=S.usedL[key]||(S.usedL[key]=[]);let free=a.map((_,i)=>i).filter(i=>!u.includes(i));if(!free.length){u.length=0;free=a.map((_,i)=>i)}const i=free[Math.random()*free.length|0];u.push(i);return a[i]};
 function adFx(med,msg,tgt,q){const M=MEDIA[med],r=M.reach*(med==='tv'?RC().tv:1)*q*cov(),fx={funds:-costOf(med)};
- const tb=(()=>{const l=(OPPS[S.office]||{}).lean;const L=l==='X'?(S.party==='R'?'D':'R'):l;return L===own()?rivals()[0]:L})();
+ const tb=(()=>{const l=(OPPS[S.office]||{}).lean;const L=l==='X'?(S.party==='R'?'D':'R'):l;return L==='O'||L===own()?rivals()[0]:L})();
  if(tgt==='their'){fx.rec=r*.3;if(msg==='pos'){fx[tb]=r*.35;fx.party=-r*.06}if(msg==='contrast'){fx.opp=-r*.25;fx[tb]=r*.05}if(msg==='attack'){fx.opp=-r*.45*(knownHot().length?1.4:1);fx[tb]=-r*.18;fx.integ=-3}return fx}
  if(tgt==='base'){fx.party=r*.5;fx.rec=r*.4}else{fx.rec=r*.6;if(msg==='pos')fx.app=r*.3}
  if(msg==='contrast'){fx.app=(fx.app||0)+(tgt==='swing'?r*.15:0);fx.opp=-r*.15}
